@@ -1,0 +1,11 @@
+# Optional (Practice 24): SQL Server for the SqlServer migrations assembly.
+#   docker compose up -d sqlserver
+#   dotnet ef database update -p src/EfPractices.Migrations.SqlServer
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Your_strong_Passw0rd"
+    ports:
+      - "1433:1433"

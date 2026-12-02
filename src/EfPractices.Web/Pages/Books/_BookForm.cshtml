@@ -1,0 +1,15 @@
+@model EfPractices.Web.Pages.Books.BookFormModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="Input.Id" />
+<input type="hidden" asp-for="Input.Version" />
+<div class="row g-3">
+    <div class="col-md-8"><label asp-for="Input.Title" class="form-label"></label><input asp-for="Input.Title" class="form-control" /><span asp-validation-for="Input.Title" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="Input.Isbn" class="form-label"></label><input asp-for="Input.Isbn" class="form-control" /><span asp-validation-for="Input.Isbn" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="Input.AuthorId" class="form-label"></label><select asp-for="Input.AuthorId" asp-items="Model.Authors" class="form-select"></select></div>
+    <div class="col-md-4"><label asp-for="Input.Genre" class="form-label"></label><select asp-for="Input.Genre" asp-items="Html.GetEnumSelectList<Genre>()" class="form-select"></select></div>
+    <div class="col-md-4"><label asp-for="Input.PublishedOn" class="form-label"></label><input asp-for="Input.PublishedOn" type="date" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="Input.Price" class="form-label"></label><input asp-for="Input.Price" class="form-control" /><span asp-validation-for="Input.Price" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="Input.Stock" class="form-label"></label><input asp-for="Input.Stock" class="form-control" /><span asp-validation-for="Input.Stock" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="Input.TagIds" class="form-label">Tags</label><select asp-for="Input.TagIds" asp-items="Model.Tags" class="form-select" multiple></select></div>
+</div>

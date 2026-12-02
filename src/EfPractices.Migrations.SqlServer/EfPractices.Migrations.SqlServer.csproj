@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Practice 21: a dedicated "migrations assembly".
+    The model (AppDbContext) lives in EfPractices.Data; the migrations for ONE provider live here.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\EfPractices.Data\EfPractices.Data.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Design is needed by the `dotnet ef` CLI. PrivateAssets keeps it out of consuming apps. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

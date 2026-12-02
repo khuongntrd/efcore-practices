@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EfPractices.ConsoleLab/EfPractices.ConsoleLab.csproj" />
+    <Project Path="src/EfPractices.Data/EfPractices.Data.csproj" />
+    <Project Path="src/EfPractices.DbFirst/EfPractices.DbFirst.csproj" />
+    <Project Path="src/EfPractices.Domain/EfPractices.Domain.csproj" />
+    <Project Path="src/EfPractices.Migrations.Sqlite/EfPractices.Migrations.Sqlite.csproj" />
+    <Project Path="src/EfPractices.Migrations.SqlServer/EfPractices.Migrations.SqlServer.csproj" />
+    <Project Path="src/EfPractices.Web/EfPractices.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EfPractices.Tests/EfPractices.Tests.csproj" />
+  </Folder>
+</Solution>

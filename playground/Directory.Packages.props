@@ -1,0 +1,7 @@
+<Project>
+  <!-- Turns OFF central package management for playground/, so `dotnet add package` writes
+       versions into your own .csproj like in any new project. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

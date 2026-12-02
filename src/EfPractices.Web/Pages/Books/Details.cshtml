@@ -1,0 +1,32 @@
+@page "{id:int}"
+@model EfPractices.Web.Pages.Books.DetailsModel
+@{ var b = Model.Book!; ViewData["Title"] = b.Title; }
+
+<h1 class="h3">@b.Title</h1>
+<p class="text-muted">by @b.Author.Name · @b.Genre · ISBN @b.Isbn · @b.PublishedOn</p>
+<p>
+    @foreach (var t in b.Tags) { <span class="badge text-bg-info me-1">@t.Name</span> }
+</p>
+@if (b.Detail is not null)
+{
+    <p><strong>@b.Detail.Pages pages</strong> · @b.Detail.Language</p>
+    <p>@b.Detail.Summary</p>
+}
+<p>Price <strong>@b.Price.ToString("0.00")</strong> · Stock @b.Stock</p>
+<p class="small text-muted">Created @b.CreatedAtUtc.ToString("u") @(b.UpdatedAtUtc is null ? "" : $"· updated {b.UpdatedAtUtc:u}")</p>
+
+<h4 class="mt-4">Reviews</h4>
+<ul class="list-group mb-3">
+    @foreach (var r in b.Reviews)
+    {
+        <li class="list-group-item"><strong>@r.Reviewer</strong> @(new string('★', r.Rating)) <div>@r.Comment</div></li>
+    }
+</ul>
+
+<form method="post" asp-page-handler="Review" asp-route-id="@b.Id" class="row g-2">
+    <div class="col-md-3"><input asp-for="Reviewer" class="form-control" placeholder="Your name" /></div>
+    <div class="col-md-2"><input asp-for="Rating" class="form-control" type="number" min="1" max="5" /></div>
+    <div class="col-md-5"><input asp-for="Comment" class="form-control" placeholder="Comment" /></div>
+    <div class="col-md-2"><button class="btn btn-outline-primary w-100">Add review</button></div>
+    <div asp-validation-summary="All" class="text-danger small"></div>
+</form>

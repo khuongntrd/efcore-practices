@@ -1,0 +1,17 @@
+@page
+@model EfPractices.Web.Pages.Authors.IndexModel
+@{ ViewData["Title"] = "Authors"; }
+<h1 class="h3">Authors</h1>
+<table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>City</th><th>Books</th><th>Avg price</th><th>Latest</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Rows)
+    {
+        <tr><td>@a.Name</td><td>@a.Email</td><td>@a.City</td><td>@a.BookCount</td><td>@a.AvgPrice?.ToString("0.00")</td><td>@a.LatestTitle</td></tr>
+    }
+    </tbody>
+</table>
+<details>
+    <summary>The single SQL statement behind this page (ToQueryString)</summary>
+    <pre class="small bg-light p-2">@Model.Sql</pre>
+</details>

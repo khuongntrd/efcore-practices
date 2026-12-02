@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore
+      - run: dotnet build -c Release
+      - run: dotnet test -c Release --no-build
+      # Practice 18: fail the build if someone changed the model but forgot the migration
+      - run: dotnet ef migrations has-pending-model-changes -p src/EfPractices.Migrations.Sqlite
+      - run: dotnet ef migrations has-pending-model-changes -p src/EfPractices.Migrations.SqlServer
+      - run: dotnet ef migrations has-pending-model-changes -p src/EfPractices.Web -c AuthDbContext

@@ -1,0 +1,4 @@
+<Project>
+  <!-- Stops MSBuild from inheriting the repo's ../Directory.Build.props:
+       projects you create in playground/ behave exactly like a brand-new solution. -->
+</Project>

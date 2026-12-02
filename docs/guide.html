@@ -1,0 +1,671 @@
+<title>EF Core Practice Path</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky module index on the left, one long practice ledger on the right; stacks on phones. */
+:root {
+  --bg: #f7f6fb; --surface: #ffffff; --ink: #1d1a2b; --muted: #5d5873; --line: #e3e0ee;
+  --accent: #5532d4; --accent-soft: #ece7ff; --code-bg: #f1eff8;
+  --lvl-b: #1f7a4d; --lvl-b-bg: #e2f4ea; --lvl-i: #9a5b00; --lvl-i-bg: #fbefd9; --lvl-a: #b3261e; --lvl-a-bg: #fbe4e2;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14121d; --surface: #1c1a28; --ink: #ebe8f5; --muted: #a6a1bd; --line: #2e2a40;
+  --accent: #a28cff; --accent-soft: #2b2448; --code-bg: #24213a;
+  --lvl-b: #6fd6a0; --lvl-b-bg: #183326; --lvl-i: #f2c46b; --lvl-i-bg: #3a2c12; --lvl-a: #ff9a92; --lvl-a-bg: #43201e;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14121d; --surface: #1c1a28; --ink: #ebe8f5; --muted: #a6a1bd; --line: #2e2a40;
+  --accent: #a28cff; --accent-soft: #2b2448; --code-bg: #24213a;
+  --lvl-b: #6fd6a0; --lvl-b-bg: #183326; --lvl-i: #f2c46b; --lvl-i-bg: #3a2c12; --lvl-a: #ff9a92; --lvl-a-bg: #43201e;
+  color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+a { color: var(--accent); }
+code, pre, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.2; margin: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1180px; margin: 0 auto; }
+header.top { padding-block: 40px 24px; display: grid; gap: 14px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header.top h1 { font-size: clamp(30px, 5vw, 46px); }
+header.top p { max-width: 68ch; color: var(--muted); margin: 0; }
+.start { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 8px; }
+.start pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; line-height: 1.7; }
+.start pre .c { color: var(--muted); }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; }
+nav.index { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; gap: 14px; }
+.search { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; font-family: var(--f-body); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.progress { font-size: 13px; color: var(--muted); }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.bar > span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+nav.index ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+nav.index li a { display: flex; justify-content: space-between; gap: 8px; text-decoration: none; color: var(--ink); padding: 6px 8px; border-radius: 6px; font-size: 14px; }
+nav.index li a:hover { background: var(--accent-soft); }
+nav.index li a .range { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+section.module { margin-bottom: 40px; scroll-margin-top: 16px; }
+.module-head { display: grid; gap: 6px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); margin-bottom: 16px; }
+.module-head h2 { font-size: 24px; }
+.module-head p { margin: 0; color: var(--muted); max-width: 70ch; }
+
+article.p { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; display: grid; gap: 12px; scroll-margin-top: 16px; }
+article.p.done { border-color: var(--lvl-b); }
+.p-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; }
+.num { font-family: var(--f-mono); font-weight: 600; font-size: 20px; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.3; }
+.p-head h3 { font-size: 18px; }
+.goal { margin: 4px 0 0; color: var(--muted); }
+.lvl { font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.lvl.B { color: var(--lvl-b); background: var(--lvl-b-bg); }
+.lvl.I { color: var(--lvl-i); background: var(--lvl-i-bg); }
+.lvl.A { color: var(--lvl-a); background: var(--lvl-a-bg); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.cols > div { min-width: 0; }
+.label { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+ul.concepts, ol.steps { margin: 0; padding-left: 20px; }
+ul.concepts li, ol.steps li { margin-bottom: 3px; }
+.cmd { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--code-bg); }
+.cmd pre { margin: 0; padding: 8px 12px; overflow-x: auto; flex: 1; min-width: 0; white-space: pre; }
+.cmd button { border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; font: 12px var(--f-body); padding: 0 12px; }
+.cmd button:hover { color: var(--accent); }
+details.check { border-top: 1px dashed var(--line); padding-top: 10px; }
+details.check summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+details.check dl { margin: 8px 0 0; display: grid; gap: 8px; }
+details.check dt { font-weight: 500; }
+details.check dd { margin: 0 0 0 14px; color: var(--muted); }
+.files { display: flex; flex-wrap: wrap; gap: 6px; }
+.ins { display: grid; gap: 8px; }
+.docs { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-size: 14px; }
+.docs .label { margin: 0 4px 0 0; }
+.docs a { text-decoration: none; border-bottom: 1px solid var(--accent-soft); }
+.docs a:hover { border-bottom-color: var(--accent); }
+section.ref { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 14px; margin-bottom: 28px; scroll-margin-top: 16px; }
+section.ref h2 { font-size: 20px; }
+section.ref p { margin: 0; max-width: 72ch; }
+.tbl { overflow-x: auto; }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.tbl th, .tbl td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.two > div { min-width: 0; display: grid; gap: 8px; align-content: start; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.ins-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 12px; align-items: start; }
+.ins-os { font-weight: 600; font-size: 14px; padding-top: 8px; }
+@media (max-width: 640px) { .ins-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } .ins-os { padding-top: 0; } }
+.files code { font-size: 12px; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+label.tick { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+label.tick input { width: 16px; height: 16px; accent-color: var(--lvl-b); }
+.empty { color: var(--muted); padding: 24px 0; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.index { position: static; }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">EF Core 10 · ASP.NET Core 10 · SQLite · 9 from-scratch labs + 50 practices</div>
+    <h1>EF Core Practice Path</h1>
+    <p>Start with nine labs where you build everything yourself with the <code>dotnet</code> and <code>dotnet ef</code> CLIs: solution, projects, packages, DbContext, migrations, a web app and Identity. Then fifty practices take you through conventions, migrations assemblies, database-first scaffolding, concurrency, interceptors, tokens and Data Protection, with a reference lab in the starter repo for each.</p>
+    <div class="start">
+      <pre><span class="c"># 0. labs S1–S9: your own code, no starter source</span>
+git clone &lt;your-fork&gt; efcore-practices
+cd efcore-practices/playground
+mkdir TodoApp &amp;&amp; cd TodoApp
+dotnet new sln -n TodoApp</pre>
+      <pre><span class="c"># 1. practices 01–50: the starter code</span>
+cd efcore-practices
+dotnet tool restore
+dotnet build &amp;&amp; dotnet test</pre>
+      <pre><span class="c"># 2. run a lab or an app</span>
+dotnet run --project src/EfPractices.ConsoleLab -- 9
+dotnet run --project src/EfPractices.DbFirst
+dotnet run --project src/EfPractices.Web
+<span class="c"># admin@demo.local / Pass@word1</span></pre>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="index" aria-label="Modules">
+      <input id="q" class="search" type="search" placeholder="Search practices (e.g. migration, JWT)" aria-label="Search practices">
+      <div class="filters" role="group" aria-label="Level">
+        <button class="chip" data-lvl="all" aria-pressed="true">All</button>
+        <button class="chip" data-lvl="B" aria-pressed="false">Beginner</button>
+        <button class="chip" data-lvl="I" aria-pressed="false">Intermediate</button>
+        <button class="chip" data-lvl="A" aria-pressed="false">Advanced</button>
+      </div>
+      <div class="progress"><span id="prog">0 of 59 done</span><div class="bar"><span id="progbar"></span></div></div>
+      <ol id="toc"></ol>
+      <a href="#sqlite" class="small">Where is my SQLite file? Open it in VS Code →</a>
+    </nav>
+    <main>
+<section class="ref" id="sqlite">
+  <div><div class="eyebrow">Reference · used from S4 on</div><h2>Where is my SQLite file, and how do I open it in VS Code?</h2></div>
+  <p>A connection string like <code>Data Source=todo.db</code> is a <strong>relative path</strong>. SQLite resolves it against the <em>current directory of the process</em>, so the same app can create different files depending on how you start it.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>How you start it</th><th>Current directory = where the .db appears</th></tr></thead>
+    <tbody>
+      <tr><td><code>dotnet ef … --project X</code> (no <code>-s</code>)</td><td>the folder of project X</td></tr>
+      <tr><td><code>dotnet ef … --startup-project Y</code></td><td>the folder of startup project Y</td></tr>
+      <tr><td><code>dotnet run</code> inside a project folder</td><td>that project folder</td></tr>
+      <tr><td><code>dotnet run --project path/to/X</code></td><td>the folder you typed the command in (not X!)</td></tr>
+      <tr><td>F5 in VS Code / Visual Studio / Rider</td><td>whatever <code>cwd</code> / working directory the launch settings say (usually the project folder)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Lab</th><th>Database file</th></tr></thead>
+    <tbody>
+      <tr><td>S4–S6 console app</td><td><code>playground/TodoApp/src/TodoApp.Cli/todo.db</code></td></tr>
+      <tr><td>S7 class library</td><td><code>playground/TodoApp/src/TodoApp.Cli/todo.db</code> (startup project folder)</td></tr>
+      <tr><td>S8 web app</td><td><code>playground/TodoApp/src/TodoApp.Web/todo.db</code> (a different file from the console one)</td></tr>
+      <tr><td>S9 Identity template</td><td><code>playground/AuthDemo/app.db</code></td></tr>
+      <tr><td>Console labs 02–40</td><td><code>bookstore-lab.db</code>, <code>hello.db</code>, <code>migrations-lab.db</code> in the folder you ran <code>dotnet run</code> from</td></tr>
+      <tr><td>DbFirst 26–29</td><td><code>legacy-shop.db</code> in the folder you ran it from</td></tr>
+      <tr><td>Web app 41–50 + <code>dotnet ef</code> on the starter</td><td><code>src/EfPractices.Web/bookstore.db</code> and <code>src/EfPractices.Web/auth.db</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Next to each file you will often see <code>todo.db-wal</code> and <code>todo.db-shm</code>. EF Core creates SQLite databases in WAL (write-ahead log) mode; these files hold recent writes and are merged back automatically. Keep them with the .db and never delete them while the app runs.</p>
+  <div class="two">
+    <div>
+      <div class="label">Find every database file</div>
+      <div class="cmd"><pre># macOS / Linux
+find . -name "*.db" -not -path "*/bin/*" -not -path "*/obj/*"
+
+# Windows PowerShell
+Get-ChildItem -Recurse -Filter *.db | Where-Object FullName -notmatch '\\(bin|obj)\\' | Select-Object FullName</pre><button type="button" data-copy>Copy</button></div>
+      <div class="label">Print the full path from your code</div>
+      <div class="cmd"><pre>db.Database.OpenConnection();
+Console.WriteLine(db.Database.GetDbConnection().DataSource);
+// /…/playground/TodoApp/src/TodoApp.Cli/todo.db</pre><button type="button" data-copy>Copy</button></div>
+    </div>
+    <div>
+      <div class="label">Open it in VS Code</div>
+      <ol class="steps">
+        <li>Install <a href="https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer" target="_blank" rel="noopener">SQLite Viewer</a> (browse tables) and, to run SQL, <a href="https://marketplace.visualstudio.com/items?itemName=alexcvzz.vscode-sqlite" target="_blank" rel="noopener">SQLite</a>. Or from a terminal: <code>code --install-extension qwtel.sqlite-viewer</code> and <code>code --install-extension alexcvzz.vscode-sqlite</code>.</li>
+        <li><strong>Browse:</strong> open the folder in VS Code (<code>code playground/TodoApp</code>) and click <code>todo.db</code> in the Explorer. SQLite Viewer shows each table as a grid, including <code>__EFMigrationsHistory</code>.</li>
+        <li><strong>Query:</strong> Command Palette (<kbd>Ctrl/Cmd+Shift+P</kbd>) → <em>SQLite: Open Database</em> → pick the file. It appears in the <em>SQLITE EXPLORER</em> panel at the bottom of the Explorer. Right-click it → <em>New Query</em>, type SQL, then Command Palette → <em>SQLite: Run Query</em>.</li>
+        <li>If the SQLite extension says it cannot find <code>sqlite3</code>, install sqlite3 (see S1 optional tools) and set <code>"sqlite.sqlite3"</code> in VS Code settings to its path.</li>
+        <li>After the app changes data, click refresh in the viewer (it does not update live).</li>
+      </ol>
+      <div class="label">Queries to try</div>
+      <div class="cmd"><pre>SELECT * FROM "__EFMigrationsHistory";
+SELECT name, sql FROM sqlite_master WHERE type IN ('table', 'view', 'index');
+PRAGMA table_info("Todos");
+SELECT * FROM "Todos" ORDER BY "Id";</pre><button type="button" data-copy>Copy</button></div>
+    </div>
+  </div>
+</section>
+      <div id="main"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+const LAB = n => 'dotnet run --project src/EfPractices.ConsoleLab -- ' + n;
+const MODULES = [
+  { id: 'zero', title: 'Start from zero', range: 'S1–S9', intro: 'Do these before you open src/. Work in playground/TodoApp and type every command and every line yourself. You build a todo app twice: as a console app, then as a web app, and finish with the Identity template. Copying from the starter repo now skips the part you are here to learn.' },
+  { id: 'foundations', title: 'Foundations', range: '01–05', intro: 'Install the tools, create a model, read and write data, and learn to see the SQL EF generates. Everything runs in a console app against SQLite.' },
+  { id: 'modeling', title: 'Modeling & conventions', range: '06–15', intro: 'How EF turns classes into tables: conventions, annotations, the Fluent API, relationships, value objects, converters, custom conventions and inheritance.' },
+  { id: 'migrations', title: 'Migrations', range: '16–25', intro: 'Add, apply, roll back, remove and customize migrations; keep them in a separate assembly, support two providers, and ship them to production safely.' },
+  { id: 'dbfirst', title: 'Database first (scaffolding)', range: '26–29', intro: 'Start from an existing database: reverse-engineer a DbContext, customize it without losing changes, and move to migrations later.' },
+  { id: 'querying', title: 'Querying in depth', range: '30–35', intro: 'Loading strategies, tracking, raw SQL, bulk updates, global query filters and performance.' },
+  { id: 'saving', title: 'Saving, transactions & concurrency', range: '36–40', intro: 'The change tracker, transactions and savepoints, optimistic concurrency, interceptors and an audit trail.' },
+  { id: 'aspnet', title: 'ASP.NET Core integration', range: '41–45', intro: 'DbContext in dependency injection, a Razor Pages UI, a minimal API, testing, and production settings.' },
+  { id: 'security', title: 'Identity & security', range: '46–50', intro: 'ASP.NET Core Identity on EF Core, password hashing, Data Protection, cookies vs JWT and refresh tokens, and encrypting a column at rest.' },
+];
+
+// level: B beginner, I intermediate, A advanced
+const P = [
+// ── Start from zero (no starter code) ──
+{ n:'S1', m:'zero', l:'B', t:'Check the .NET SDK, then create a solution and a console project', g:'Make sure the .NET 10 SDK is installed, then use the dotnet CLI to create the files an IDE would normally create for you.',
+  c:['The <strong>SDK</strong> builds and runs code and includes the <code>dotnet</code> CLI; a <strong>runtime</strong> only runs apps. You need SDK <code>10.0.100</code> or newer 10.0.x','Solution file (<code>.slnx</code>) groups projects; <code>.csproj</code> describes one project','<a href="https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props#targetframework" target="_blank" rel="noopener"><code>TargetFramework</code></a> (<a href="https://learn.microsoft.com/en-us/dotnet/standard/frameworks" target="_blank" rel="noopener">net10.0</a>), <a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/null-safety/nullable-reference-types#nullable-context" target="_blank" rel="noopener"><code>Nullable</code></a>, <a href="https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props#implicitusings" target="_blank" rel="noopener"><code>ImplicitUsings</code></a> (<a href="https://learn.microsoft.com/en-us/dotnet/core/project-sdk/overview#implicit-using-directives" target="_blank" rel="noopener">which usings?</a>)','<a href="https://learn.microsoft.com/en-us/dotnet/core/tools/global-json" target="_blank" rel="noopener"><code>global.json</code></a> pins the SDK version'],
+  ins:[
+    ['Windows (winget)','winget install Microsoft.DotNet.SDK.10'],
+    ['macOS','# Download the Arm64 (Apple silicon) or x64 (Intel) installer (.pkg)\n# from the download page below and run it.'],
+    ['Ubuntu 24.04+','sudo apt-get update\nsudo apt-get install -y dotnet-sdk-10.0'],
+    ['Any OS, no admin (install script)','# macOS / Linux\ncurl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0\nexport PATH="$HOME/.dotnet:$PATH"\n# Windows PowerShell\nInvoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile dotnet-install.ps1\n./dotnet-install.ps1 -Channel 10.0'],
+    ['Optional tools','# sqlite3 to inspect databases (S4): preinstalled on macOS\nwinget install SQLite.SQLite        # Windows\nsudo apt-get install -y sqlite3     # Ubuntu\n# Editor: VS Code + C# Dev Kit, Visual Studio 2026, or JetBrains Rider'],
+  ],
+  r:'# 1. check the SDK\ndotnet --version\ndotnet --list-sdks\ndotnet --info\n\n# 2. create the solution\ncd playground && mkdir TodoApp && cd TodoApp\ndotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature\ndotnet new gitignore\ndotnet new sln -n TodoApp\ndotnet new console -n TodoApp.Cli -o src/TodoApp.Cli\ndotnet sln add src/TodoApp.Cli\ndotnet run --project src/TodoApp.Cli',
+  s:['Run <code>dotnet --list-sdks</code>. You need a line that starts with <code>10.0.</code>. If <code>dotnet</code> is not found, or no 10.0 SDK is listed, install it with one of the options below, open a <em>new</em> terminal, and check again.','Run the create commands one at a time and look at what file or folder appeared.','Run <code>dotnet --version</code> inside TodoApp after creating global.json. Compare with the version outside the folder.','Open <code>TodoApp.Cli.csproj</code> and explain each line.','Run <code>dotnet sln list</code>. Why does the solution need the project added?'],
+  q:[['dotnet --list-sdks shows 10.0.403 and 11.0.100. Which one builds TodoApp?','Without global.json, the newest (11.0.100). With this global.json (10.0.100, latestFeature), the newest installed 10.0.x: 10.0.403.'],['You only have SDK 11 installed. What happens with this global.json?','The CLI stops with "A compatible .NET SDK was not found". Install a 10.0 SDK; roll-forward never crosses to another major version.'],['What does --roll-forward latestFeature allow?','Any newer feature band or patch of the same major SDK (10.0.x), but not .NET 11.'],['Why is the bin/ folder not committed?','It is build output; .gitignore from "dotnet new gitignore" excludes it.']],
+  f:['playground/TodoApp'] },
+{ n:'S2', m:'zero', l:'B', t:'Add EF Core packages and the dotnet-ef tool', g:'Install the provider, the design-time package and the CLI tool, and know why each is needed.',
+  c:['<code>Microsoft.EntityFrameworkCore.Sqlite</code>: EF Core + the SQLite provider','<code>Microsoft.EntityFrameworkCore.Design</code>: used only by <code>dotnet ef</code>','A local tool manifest (<code>dotnet-tools.json</code>) pins the tool version for everyone'],
+  r:'dotnet add src/TodoApp.Cli package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.15\ndotnet add src/TodoApp.Cli package Microsoft.EntityFrameworkCore.Design --version 10.0.15\ndotnet new tool-manifest\ndotnet tool install dotnet-ef --version 10.0.15\ndotnet ef --version',
+  s:['Run the commands from the TodoApp folder.','Open the csproj again. What did <code>dotnet add package</code> write? What does <code>PrivateAssets</code> mean on Design?','Open <code>.config/dotnet-tools.json</code> (or <code>dotnet-tools.json</code>). A teammate would run <code>dotnet tool restore</code>.'],
+  q:[['Why pin --version?','So the package matches the dotnet-ef tool version; mismatches cause confusing warnings or errors.']],
+  f:['playground/TodoApp/src/TodoApp.Cli/TodoApp.Cli.csproj'] },
+{ n:'S3', m:'zero', l:'B', t:'Write your first entity and DbContext', g:'Describe a table as a C# class and open a session to the database.',
+  c:['Entity = plain class; <code>Id</code> becomes the primary key','<code>DbContext</code> + <code>DbSet&lt;T&gt;</code>','<code>OnConfiguring</code> chooses provider + connection string (fine for a first app)'],
+  r:'dotnet build',
+  x:[['src/TodoApp.Cli/TodoItem.cs','namespace TodoApp.Cli;\n\npublic class TodoItem\n{\n    public int Id { get; set; }\n    public required string Title { get; set; }\n    public bool IsDone { get; set; }\n    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;\n}'],
+     ['src/TodoApp.Cli/TodoContext.cs','namespace TodoApp.Cli;\n\nusing Microsoft.EntityFrameworkCore;\n\npublic class TodoContext : DbContext\n{\n    public DbSet<TodoItem> Todos => Set<TodoItem>();\n\n    protected override void OnConfiguring(DbContextOptionsBuilder options)\n        => options.UseSqlite("Data Source=todo.db");\n}']],
+  s:['Type both files yourself (do not paste).','Build. Fix any compile error by reading it carefully.','Predict the table: its name, columns, which are NOT NULL. You check your guess in S4.'],
+  q:[['Why is Title NOT NULL but you never wrote [Required]?','Nullable reference types are on: string (not string?) means required.']],
+  f:['playground/TodoApp/src/TodoApp.Cli'] },
+{ n:'S4', m:'zero', l:'B', t:'Your first migration and database', g:'Create the database from your model with the raw dotnet ef commands.',
+  c:['<code>dotnet ef migrations add</code> writes C# that describes the change','<code>dotnet ef database update</code> runs it and records it in <code>__EFMigrationsHistory</code>','The tool runs from the startup project folder, so <code>todo.db</code> appears in <code>src/TodoApp.Cli</code>'],
+  r:'dotnet ef migrations add InitialCreate --project src/TodoApp.Cli\ndotnet ef migrations list --project src/TodoApp.Cli\ndotnet ef database update --project src/TodoApp.Cli\nsqlite3 src/TodoApp.Cli/todo.db ".schema Todos" "select * from __EFMigrationsHistory"',
+  s:['Run <code>migrations add</code> and open the three new files in <code>Migrations/</code>. Read Up and Down.','Run <code>migrations list</code>: the migration is "(Pending)".','Run <code>database update</code>. Find <code>todo.db</code> (it is in <code>src/TodoApp.Cli</code>, see <a href="#sqlite">Where is my SQLite file?</a>) and open it in VS Code with SQLite Viewer. Was your S3 guess right?','Look at the <code>__EFMigrationsHistory</code> table: one row per applied migration.','Run <code>dotnet ef --help</code> and <code>dotnet ef migrations --help</code>.'],
+  q:[['Why is todo.db in src/TodoApp.Cli and not in the TodoApp folder where you typed the command?','dotnet ef runs with the startup project folder as the current directory, and the path in the connection string is relative.'],['What is the ModelSnapshot file for?','It is the model as of the last migration; the next "migrations add" diffs your code against it.'],['Here --project is also the startup project. When would they differ?','When the DbContext lives in a library and an app builds it (S7).']],
+  f:['playground/TodoApp/src/TodoApp.Cli/Migrations'] },
+{ n:'S5', m:'zero', l:'B', t:'A CRUD console app', g:'Add, list, update and delete rows from your own program.',
+  c:['<code>Add</code> + <code>SaveChanges</code>','<code>Find</code>, change a property, <code>SaveChanges</code>','<code>ExecuteDelete</code> for a one-statement delete'],
+  r:'cd src/TodoApp.Cli\ndotnet run -- add Learn EF Core\ndotnet run -- add Write a migration\ndotnet run -- done 1\ndotnet run -- rm 2',
+  x:[['src/TodoApp.Cli/Program.cs','using Microsoft.EntityFrameworkCore;\nusing TodoApp.Cli;\n\nusing var db = new TodoContext();\n\nswitch (args.FirstOrDefault())\n{\n    case "add":\n        db.Todos.Add(new TodoItem { Title = string.Join(\' \', args.Skip(1)) });\n        db.SaveChanges();\n        break;\n    case "done":\n        var item = db.Todos.Find(int.Parse(args[1]));\n        if (item is null) { Console.WriteLine("Not found"); return; }\n        item.IsDone = true;\n        db.SaveChanges();\n        break;\n    case "rm":\n        db.Todos.Where(t => t.Id == int.Parse(args[1])).ExecuteDelete();\n        break;\n}\n\nforeach (var t in db.Todos.OrderBy(t => t.Id))\n    Console.WriteLine($"{t.Id,3} [{(t.IsDone ? "x" : " ")}] {t.Title}");']],
+  s:['Write Program.cs and run the commands from <code>src/TodoApp.Cli</code> (that is where todo.db is).','Run <code>dotnet run</code> from the TodoApp folder instead. What happens, and why?','Exercise: add an <code>undo &lt;id&gt;</code> command and a <code>search &lt;text&gt;</code> command.'],
+  q:[['Why did running from another folder show an empty list or an error?','"Data Source=todo.db" is relative to the current directory, so a different todo.db was used.']],
+  f:['playground/TodoApp/src/TodoApp.Cli/Program.cs'] },
+{ n:'S6', m:'zero', l:'B', t:'Change the model: add, list, apply, roll back, remove', g:'Practice the whole migration lifecycle on a schema you own.',
+  c:['A new migration per model change','<code>database update &lt;Name&gt;</code> rolls back; <code>migrations remove</code> deletes the last unapplied migration','Never remove a migration that someone else already applied'],
+  r:'dotnet ef migrations add AddCategoryAndDueDate --project src/TodoApp.Cli\ndotnet ef migrations list --project src/TodoApp.Cli\ndotnet ef database update --project src/TodoApp.Cli\ndotnet ef database update InitialCreate --project src/TodoApp.Cli\ndotnet ef migrations remove --project src/TodoApp.Cli\ndotnet ef migrations add AddCategoryAndDueDate --project src/TodoApp.Cli\ndotnet ef database update --project src/TodoApp.Cli',
+  x:[['src/TodoApp.Cli/Category.cs','namespace TodoApp.Cli;\n\npublic class Category\n{\n    public int Id { get; set; }\n    public required string Name { get; set; }\n    public List<TodoItem> Todos { get; set; } = [];\n}'],
+     ['TodoItem.cs and TodoContext.cs (additions)','// TodoItem\npublic DateOnly? DueDate { get; set; }\npublic int? CategoryId { get; set; }\npublic Category? Category { get; set; }\n\n// TodoContext\npublic DbSet<Category> Categories => Set<Category>();']],
+  s:['Make the model changes, then run the commands one by one. After each, run <code>migrations list</code> and look at the database.','Try <code>migrations remove</code> while the migration is still applied. Read the error.','Exercise: rename <code>Title</code> to <code>Text</code>. Does the migration use RenameColumn or drop+add?','Generate SQL without touching the database: <code>dotnet ef migrations script --project src/TodoApp.Cli</code>.'],
+  q:[['Why is CategoryId nullable?','Existing todos have no category; a NOT NULL column would need a default value.']],
+  f:['playground/TodoApp/src/TodoApp.Cli/Migrations'] },
+{ n:'S7', m:'zero', l:'I', t:'Move the model into a class library', g:'Separate data access from the app, and learn --project vs --startup-project.',
+  c:['Context gets options through its constructor (no OnConfiguring)','<code>IDesignTimeDbContextFactory</code> tells the tools how to build it','<code>MigrationsAssembly</code> when migrations live outside the startup project'],
+  r:'dotnet new classlib -n TodoApp.Data -o src/TodoApp.Data\ndotnet sln add src/TodoApp.Data\ndotnet add src/TodoApp.Data package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.15\ndotnet add src/TodoApp.Cli reference src/TodoApp.Data\n# move TodoItem + Category into TodoApp.Data, delete the old Migrations folder and todo.db\ndotnet ef migrations add InitialCreate --project src/TodoApp.Data\ndotnet ef migrations add InitialCreate --project src/TodoApp.Data --startup-project src/TodoApp.Cli\ndotnet ef database update --project src/TodoApp.Data --startup-project src/TodoApp.Cli',
+  x:[['src/TodoApp.Data/TodoContext.cs','namespace TodoApp.Data;\n\nusing Microsoft.EntityFrameworkCore;\n\npublic class TodoContext(DbContextOptions<TodoContext> options) : DbContext(options)\n{\n    public DbSet<TodoItem> Todos => Set<TodoItem>();\n    public DbSet<Category> Categories => Set<Category>();\n}'],
+     ['src/TodoApp.Cli/TodoContextFactory.cs','using Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Design;\nusing TodoApp.Data;\n\nnamespace TodoApp.Cli;\n\n// Used by Program.cs AND by `dotnet ef` at design time.\npublic class TodoContextFactory : IDesignTimeDbContextFactory<TodoContext>\n{\n    public TodoContext CreateDbContext(string[] args) =>\n        new(new DbContextOptionsBuilder<TodoContext>()\n            .UseSqlite("Data Source=todo.db", o => o.MigrationsAssembly("TodoApp.Data"))\n            .Options);\n}'],
+     ['src/TodoApp.Cli/Program.cs (change)','using TodoApp.Data;\n...\nusing var db = new TodoContextFactory().CreateDbContext(args);']],
+  s:['Run the first <code>migrations add</code> (without --startup-project). Read the error about Microsoft.EntityFrameworkCore.Design: this is the most common dotnet ef error.','Run it again with <code>--startup-project src/TodoApp.Cli</code>. Where did the Migrations folder appear?','Remove <code>MigrationsAssembly</code> from the factory and run <code>migrations add</code>. Read that error too, then put it back.'],
+  q:[['What does --project mean, and what does --startup-project mean?','--project is where migrations are written (the assembly with the migrations). --startup-project is what the tool builds and runs to create the DbContext; it needs the Design package.']],
+  f:['playground/TodoApp/src/TodoApp.Data'] },
+{ n:'S8', m:'zero', l:'I', t:'A web app with scaffolded CRUD pages', g:'Register the DbContext in DI, read the connection string from configuration, and generate Razor Pages.',
+  c:['<code>AddDbContext</code> in Program.cs, connection string in appsettings.json','The web project as startup project for <code>dotnet ef</code>','<code>dotnet aspnet-codegenerator razorpage</code> generates list/create/edit/delete/details pages'],
+  r:'dotnet new webapp -n TodoApp.Web -o src/TodoApp.Web\ndotnet sln add src/TodoApp.Web\ndotnet add src/TodoApp.Web reference src/TodoApp.Data\ndotnet add src/TodoApp.Web package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.15\ndotnet add src/TodoApp.Web package Microsoft.EntityFrameworkCore.Design --version 10.0.15\ndotnet add src/TodoApp.Web package Microsoft.EntityFrameworkCore.Tools --version 10.0.15\ndotnet add src/TodoApp.Web package Microsoft.VisualStudio.Web.CodeGeneration.Design --version 10.0.3\ndotnet tool install dotnet-aspnet-codegenerator --version 10.0.3\ndotnet ef database update --project src/TodoApp.Data --startup-project src/TodoApp.Web\ncd src/TodoApp.Web\ndotnet aspnet-codegenerator razorpage -m TodoItem -dc TodoApp.Data.TodoContext -dbProvider sqlite -udl -outDir Pages/Todos --referenceScriptLibraries\ndotnet run',
+  x:[['src/TodoApp.Web/Program.cs (after AddRazorPages)','using Microsoft.EntityFrameworkCore;\n...\nbuilder.Services.AddDbContext<TodoApp.Data.TodoContext>(options =>\n    options.UseSqlite(builder.Configuration.GetConnectionString("Todo"),\n        sqlite => sqlite.MigrationsAssembly("TodoApp.Data")));'],
+     ['src/TodoApp.Web/appsettings.json (add)','"ConnectionStrings": {\n  "Todo": "Data Source=todo.db"\n}']],
+  s:['Run the commands in order and open <code>/Todos</code> in the browser.','Read the generated <code>Pages/Todos/Edit.cshtml.cs</code>. Find the <code>DbUpdateConcurrencyException</code> handling.','Without <code>-dbProvider sqlite</code> the generator asks for the SqlServer package. Try it and read the message.','Exercise: add a Categories page with the generator, then add a category dropdown to the Todo create page.'],
+  q:[['Which IDesignTimeDbContextFactory does the tool use now?','None is needed: with the web app as startup, dotnet ef builds the app host and takes TodoContext from DI.'],['Which todo.db does the web app use?','The one in src/TodoApp.Web, because dotnet run and dotnet ef both use that folder here. It is a different file from the console app\'s.']],
+  f:['playground/TodoApp/src/TodoApp.Web'] },
+{ n:'S9', m:'zero', l:'I', t:'Identity from the template', g:'Generate a web app with user accounts and look at how Identity uses EF Core.',
+  c:['<code>dotnet new webapp --auth Individual</code> uses SQLite by default','<code>ApplicationDbContext : IdentityDbContext</code> and the AspNet* tables','The template ships a migration; you still have to apply it'],
+  r:'cd playground\ndotnet new webapp --auth Individual -n AuthDemo -o AuthDemo\ncd AuthDemo\ndotnet ef migrations list\ndotnet ef database update\ndotnet run',
+  s:['Read <code>Program.cs</code>: AddDbContext, AddDefaultIdentity, AddEntityFrameworkStores.','Read <code>Data/Migrations/00000000000000_CreateIdentitySchema.cs</code>.','Register a user (confirm with the link on the page), then look at <code>AspNetUsers.PasswordHash</code> in app.db.','Exercise: add <code>DisplayName</code> to a custom <code>ApplicationUser : IdentityUser</code>, update the context and Program.cs, add a migration.'],
+  q:[['What would you see in PasswordHash?','A Base64 PBKDF2 hash with a random salt, never the password. Practice 47 explains the format.']],
+  f:['playground/AuthDemo'] },
+// ── Foundations ──
+{ n:1, m:'foundations', l:'B', t:'Set up the toolchain', g:'Install the SDK and the EF CLI, and understand which package does what.',
+  c:['<code>global.json</code> pins the SDK; <code>dotnet-tools.json</code> pins <code>dotnet-ef</code> per repo','Provider package (<code>…Sqlite</code>) vs <code>…Design</code> (CLI only) vs <code>…Tools</code> (PowerShell)','Central Package Management: <code>Directory.Packages.props</code>'],
+  r:'dotnet tool restore\ndotnet ef --version\ndotnet build',
+  s:['Clone your fork and run the commands above.','Open <code>Directory.Packages.props</code> and find the EF Core version.','In <code>playground/</code> create a console app and add <code>Microsoft.EntityFrameworkCore.Sqlite</code> and <code>.Design</code>.'],
+  q:[['Why is the Design package marked PrivateAssets=all?','It is only needed by the CLI at design time; it should not flow to projects that reference yours or ship with the app.'],['Global tool vs local tool?','A local tool (manifest) gives every contributor and CI the same dotnet-ef version.']],
+  f:['global.json','dotnet-tools.json','Directory.Packages.props','nuget.config'] },
+{ n:2, m:'foundations', l:'B', t:'Your first DbContext (code first)', g:'Create an entity and a DbContext, and build the database with EnsureCreated.',
+  c:['<code>DbContext</code> = session + unit of work; <code>DbSet&lt;T&gt;</code> = a table','<code>OnConfiguring</code> vs options passed from outside','<code>EnsureCreated</code> cannot evolve a schema'],
+  r:LAB(2), s:['Run the lab and read the generated CREATE TABLE.','In your playground app, write a <code>Todo</code> entity and <code>TodoContext</code>.','Add a property and run again. Notice EnsureCreated does nothing to an existing database.'],
+  q:[['When is EnsureCreated acceptable?','Tests, prototypes and throwaway databases. Never mix it with migrations on the same database.']],
+  f:['src/EfPractices.ConsoleLab/Labs/M1_Foundations.cs'] },
+{ n:3, m:'foundations', l:'B', t:'CRUD with SaveChanges', g:'Add, find, update and remove entities, and see when SQL actually runs.',
+  c:['<code>Add</code> / <code>Find</code> / property change / <code>Remove</code>','Nothing hits the database until <code>SaveChanges</code>','Generated keys are filled after save'],
+  r:LAB(3), s:['Run the lab with SQL logging on and match each step to its SQL.','Notice that <code>Remove</code> becomes an <code>UPDATE … IsDeleted</code> (an interceptor, practice 39).','Exercise: add a Tag, rename it, then delete it, all in one SaveChanges. How many statements run?'],
+  q:[['Why did Find not query the database?','Find checks the change tracker first; the entity was already tracked.']],
+  f:['src/EfPractices.ConsoleLab/Labs/M1_Foundations.cs'] },
+{ n:4, m:'foundations', l:'B', t:'Querying with LINQ', g:'Filter, sort, project, page and group with queries that translate to SQL.',
+  c:['<code>IQueryable</code> is deferred; it executes at ToList, First, Count…','Projection with <code>Select</code> loads only the columns you need','Paging needs a stable <code>OrderBy</code>'],
+  r:LAB(4), s:['Run the lab.','Write a query: authors with more than one book, ordered by book count.','Write paging for page 3 with size 2 and check the SQL uses LIMIT/OFFSET.'],
+  q:[['What happens if you call a C# method EF cannot translate inside Where?','EF throws "could not be translated" unless it is in the final Select, where client evaluation is allowed.']],
+  f:['src/EfPractices.ConsoleLab/Labs/M1_Foundations.cs'] },
+{ n:5, m:'foundations', l:'B', t:'See the SQL', g:'Use LogTo, ToQueryString and TagWith to understand every query.',
+  c:['<code>LogTo(..., [RelationalEventId.CommandExecuted])</code>','<code>EnableSensitiveDataLogging</code> is dev-only','<code>TagWith</code> labels queries in logs and profilers'],
+  r:LAB(5), s:['Run the lab.','In the web app, open <code>appsettings.Development.json</code> and note the <code>Database.Command</code> log level.','Exercise: tag the Books page query and find it in the console log.'],
+  q:[['Why not enable sensitive data logging in production?','Parameter values (emails, names, tokens) end up in logs.']],
+  f:['src/EfPractices.ConsoleLab/Infrastructure/LabRuntime.cs'] },
+// ── Modeling ──
+{ n:6, m:'modeling', l:'B', t:'Conventions', g:'Predict table names, keys, nullability and foreign keys EF infers without configuration.',
+  c:['<code>Id</code> / <code>&lt;Type&gt;Id</code> is the key','Table name = DbSet name, else class name (<code>OrderLine</code>)','Nullable reference types decide NULL / NOT NULL','<code>&lt;Navigation&gt;Id</code> becomes the foreign key'],
+  r:LAB(6), s:['Run the lab and read the printed model.','Exercise: add <code>DbSet&lt;OrderLine&gt; OrderLines</code> and generate a migration (practice 16). What changes?','Print <code>db.Model.ToDebugString()</code>.'],
+  q:[['Why is the table "OrderLine" and not "OrderLines"?','There is no DbSet for it, so the class name is used.']],
+  f:['src/EfPractices.Domain/Entities','src/EfPractices.ConsoleLab/Labs/M2_Modeling.cs'] },
+{ n:7, m:'modeling', l:'B', t:'Data annotations vs Fluent API', g:'Express the same mapping both ways and know which wins.',
+  c:['Precedence: Fluent API &gt; annotations &gt; conventions','Annotations keep rules visible on the class; Fluent keeps the domain clean','Some things are Fluent-only (filters, check constraints, owned types)'],
+  r:LAB(7), s:['Run the lab: both classes produce the same table.','Exercise: add a composite unique index to <code>AnnotatedProduct</code> with <code>[Index]</code>, and the same with Fluent.'],
+  q:[['Which approach does this repo use, and why?','Fluent API in IEntityTypeConfiguration classes, so the Domain project has no EF dependency.']],
+  f:['src/EfPractices.ConsoleLab/Labs/M2_Modeling.cs'] },
+{ n:8, m:'modeling', l:'B', t:'IEntityTypeConfiguration', g:'Organize mapping into one class per entity and load them all at once.',
+  c:['<code>ApplyConfigurationsFromAssembly</code>','Indexes, unique indexes, check constraints','Runtime model vs design-time model'],
+  r:LAB(8), s:['Run the lab and match each index to a configuration file.','Exercise: add a <code>Publisher</code> entity with its own configuration class (you will migrate it in practice 16).'],
+  q:[['Why does the lab read IDesignTimeModel?','The runtime model is trimmed and has no check constraints.']],
+  f:['src/EfPractices.Data/Configurations','src/EfPractices.Data/AppDbContext.cs'] },
+{ n:9, m:'modeling', l:'B', t:'One-to-many relationships', g:'Configure Author → Books, and understand delete behaviors.',
+  c:['<code>HasMany().WithOne().HasForeignKey()</code>','<code>OnDelete</code>: Cascade, Restrict, SetNull, ClientSetNull','EF refuses before SQL when children are tracked'],
+  r:LAB(9), s:['Run the lab: one delete is blocked by EF, one by the database.','Exercise: change Author → Books to Cascade in a branch, add a migration and compare the FK clause.'],
+  q:[['Why might Cascade be dangerous here?','Deleting an author would silently delete all their books and reviews.']],
+  f:['src/EfPractices.Data/Configurations/AuthorConfiguration.cs'] },
+{ n:10, m:'modeling', l:'I', t:'One-to-one & many-to-many', g:'Map a shared-key one-to-one and a many-to-many with a join table.',
+  c:['<code>BookDetail.BookId</code> is both PK and FK','Skip navigations: <code>Book.Tags</code> ↔ <code>Tag.Books</code>','<code>UsingEntity</code> for a named or payload join table'],
+  r:LAB(10), s:['Run the lab.','Exercise: replace the implicit join with a <code>BookTag</code> entity that has <code>AddedAtUtc</code>, keeping the skip navigations.'],
+  q:[['Why is BookDetail split from Book?','Large, rarely read columns stay out of list queries.']],
+  f:['src/EfPractices.Data/Configurations/BookConfiguration.cs'] },
+{ n:11, m:'modeling', l:'I', t:'Complex types & owned types', g:'Model value objects such as Address without giving them an identity.',
+  c:['<code>ComplexProperty</code> (EF 8+): columns in the owner table, value semantics','<code>OwnsOne</code> / <code>OwnsMany</code>: hidden key, JSON mapping','Records fit value objects well'],
+  r:LAB(11), s:['Run the lab and find the <code>Address_City</code> column.','Exercise: give Order a <code>ShippingAddress</code> complex type and migrate.'],
+  q:[['Can two authors share the same Address instance?','With complex types, yes: it is a value, not an entity.']],
+  f:['src/EfPractices.Domain/Entities/Address.cs'] },
+{ n:12, m:'modeling', l:'I', t:'Value converters', g:'Store enums as text and strongly-typed IDs as Guids.',
+  c:['<code>HaveConversion&lt;string&gt;()</code> for enums','<code>OrderId</code> record struct + <code>ValueConverter</code>','Converters affect what you can query in SQL'],
+  r:LAB(12), s:['Run the lab: Genre values are readable text.','Exercise: write a converter that stores <code>List&lt;string&gt;</code> as a comma-separated string. Which LINQ queries break?'],
+  q:[['Why use a strongly-typed ID?','The compiler stops you passing a BookId where an OrderId is expected.']],
+  f:['src/EfPractices.Data/Conventions/OrderIdConverter.cs','src/EfPractices.Domain/Entities/Order.cs'] },
+{ n:13, m:'modeling', l:'A', t:'Custom conventions', g:'Apply rules to the whole model with ConfigureConventions and IModelFinalizingConvention.',
+  c:['Pre-convention config: <code>Properties&lt;decimal&gt;().HavePrecision(18,2)</code>','A convention that indexes every Email column','<code>SnakeCaseNamingConvention</code>; removing built-in conventions'],
+  r:LAB(13), s:['Run the lab and read the snake_case schema.','Exercise: write a convention that adds a <code>HasComment</code> to every table from the class XML summary (or a fixed text).'],
+  q:[['Why is snake_case not enabled for AppDbContext?','It would rename every table and column and need a large migration.']],
+  f:['src/EfPractices.Data/Conventions','src/EfPractices.Data/AppDbContext.cs'] },
+{ n:14, m:'modeling', l:'I', t:'Shadow properties & backing fields', g:'Keep persistence details out of your classes, and protect invariants.',
+  c:['Shadow property <code>LastModifiedBy</code> exists only in the model','<code>EF.Property&lt;T&gt;(e, "Name")</code> in queries','Backing field <code>_balance</code> behind a read-only property'],
+  r:LAB(14), s:['Run the lab.','Exercise: add a shadow <code>TenantId</code> to Review and fill it from the change tracker.'],
+  q:[['How do you set a shadow property?','Through the change tracker: db.Entry(x).Property("Name").CurrentValue = ...']],
+  f:['src/EfPractices.Data/Configurations/BookConfiguration.cs'] },
+{ n:15, m:'modeling', l:'A', t:'Inheritance: TPH, TPT, TPC', g:'Map a class hierarchy and choose a strategy by its trade-offs.',
+  c:['TPH: one table + discriminator (default)','TPT: a table per type, JOINs','TPC: a table per concrete type, UNION for base queries','<code>OfType&lt;T&gt;()</code>'],
+  r:LAB(15), s:['Run the lab and compare the three schemas.','Exercise: switch Promotion to TPC in a branch, add a migration, and read the generated SQL.'],
+  q:[['Which strategy gives the fastest polymorphic queries?','Usually TPH: no joins or unions, at the cost of nullable columns.']],
+  f:['src/EfPractices.Domain/Entities/Promotion.cs','src/EfPractices.Data/Configurations/PromotionConfiguration.cs'] },
+// ── Migrations ──
+{ n:16, m:'migrations', l:'B', t:'Add your first migration', g:'Create a migration and understand the three files it produces.',
+  c:['<code>migrations add</code> diffs the model against <code>ModelSnapshot</code>','<code>Up</code> / <code>Down</code>, <code>.Designer.cs</code>','<code>-p</code> project, <code>-s</code> startup project, <code>-c</code> context, <code>-o</code> folder','Here the migrations project is also the startup project (it has a design-time factory)'],
+  r:'dotnet ef migrations add AddPublisher -p src/EfPractices.Migrations.Sqlite -o Migrations\ndotnet ef migrations list -p src/EfPractices.Migrations.Sqlite',
+  s:['Add the Publisher entity from practice 8 (or any property).','Run the command and read the new migration.','Run <code>'+LAB(16)+'</code> to list applied and pending migrations.'],
+  q:[['Should you edit the ModelSnapshot by hand?','No. It is regenerated by add and remove; edit the model instead.']],
+  f:['src/EfPractices.Migrations.Sqlite/Migrations'] },
+{ n:17, m:'migrations', l:'B', t:'Apply and roll back', g:'Move the database to any migration, forward or back.',
+  c:['<code>database update</code> (latest), <code>update &lt;Name&gt;</code>, <code>update 0</code>','Rolling back runs <code>Down()</code>','The <code>__EFMigrationsHistory</code> table'],
+  r:'dotnet ef database update -p src/EfPractices.Migrations.Sqlite\ndotnet ef database update InitialCreate -p src/EfPractices.Migrations.Sqlite\ndotnet ef database update 0 -p src/EfPractices.Migrations.Sqlite\n'+LAB(17),
+  s:['Run the lab to watch tables appear and disappear.','With the CLI, roll back to InitialCreate, then forward again.','Open <code>src/EfPractices.Web/bookstore.db</code> in a SQLite viewer and read the history table.'],
+  q:[['What happens to data in a dropped column on rollback?','It is lost. Down() recreates the column empty.']],
+  f:['src/EfPractices.ConsoleLab/Labs/M3_Migrations.cs'] },
+{ n:18, m:'migrations', l:'B', t:'Remove, reset and detect drift', g:'Undo a migration safely and catch forgotten migrations in CI.',
+  c:['<code>migrations remove</code> only for unapplied migrations','<code>has-pending-model-changes</code> (exit code 1)','Reset in dev: <code>database drop</code> + <code>update</code>'],
+  r:'dotnet ef migrations remove -p src/EfPractices.Migrations.Sqlite\ndotnet ef migrations has-pending-model-changes -p src/EfPractices.Migrations.Sqlite\n'+LAB(18),
+  s:['Add a property, run the lab: it reports pending model changes.','Add a migration, then remove it.','Read <code>.github/workflows/ci.yml</code>: CI fails if you forget a migration.'],
+  q:[['A migration is already applied in production. How do you undo it?','Add a new migration that reverses it. Never remove or edit a shipped migration.']],
+  f:['.github/workflows/ci.yml'] },
+{ n:19, m:'migrations', l:'I', t:'Custom migrations', g:'Write SQL EF cannot generate: views, data fixes and safe renames.',
+  c:['<code>migrationBuilder.Sql()</code> with a matching Down','Keyless entity mapped <code>ToView</code>','Rename column vs drop+add (check EF guessed right!)'],
+  r:LAB(19),
+  s:['Read <code>AddBookSummaryView</code> in both migrations projects.','Exercise: rename <code>Review.Reviewer</code> to <code>ReviewerName</code>. Check the migration uses <code>RenameColumn</code>, not drop+add.','Exercise: add a migration that backfills <code>Stock = 1</code> where it is 0.'],
+  q:[['Why are views not generated automatically?','EF diffs tables only; ToView entities are treated as existing objects.']],
+  f:['src/EfPractices.Migrations.Sqlite/Migrations','src/EfPractices.Data/Configurations/BookSummaryConfiguration.cs'] },
+{ n:20, m:'migrations', l:'I', t:'Seeding data', g:'Choose between HasData and UseSeeding.',
+  c:['<code>HasData</code>: fixed keys, inside migrations','<code>UseSeeding</code> / <code>UseAsyncSeeding</code> (EF 9+): runs on Migrate and EnsureCreated','Seeders must be idempotent'],
+  r:LAB(20), s:['Run the lab.','Exercise: add a Tag with HasData and look at the migration (InsertData).','Exercise: seed one more author in BookstoreSeeder only in Development.'],
+  q:[['Where does the CLI seeding come from when you run database update?','UseAsyncSeeding is configured on the options the design-time factory builds.']],
+  f:['src/EfPractices.Data/BookstoreSeeder.cs','src/EfPractices.Data/Configurations/TagConfiguration.cs'] },
+{ n:21, m:'migrations', l:'I', t:'A separate migrations assembly', g:'Keep migrations out of the model project with MigrationsAssembly.',
+  c:['<code>UseSqlite(cs, o =&gt; o.MigrationsAssembly("…"))</code>','The app must reference the migrations assembly so the DLL is deployed','<code>-p</code> points at the migrations project'],
+  r:'dotnet ef migrations list -p src/EfPractices.Migrations.Sqlite\ndotnet ef migrations list -p src/EfPractices.Migrations.Sqlite -s src/EfPractices.Web -c AppDbContext',
+  s:['Read <code>DataServiceCollectionExtensions.Configure</code>.','Run both commands: with the library as startup, and with the web app as startup.','Exercise: remove the ConsoleLab reference to the migrations project and run a lab. What error do you get?'],
+  q:[['Why split migrations from the model?','Per-provider migrations, smaller model assembly, and clear ownership of schema changes.']],
+  f:['src/EfPractices.Data/DataServiceCollectionExtensions.cs','src/EfPractices.Migrations.Sqlite'] },
+{ n:22, m:'migrations', l:'I', t:'Design-time DbContext factory', g:'Tell the CLI how to build your context without running the app.',
+  c:['<code>IDesignTimeDbContextFactory&lt;T&gt;</code>','Arguments after <code>--</code> reach <code>CreateDbContext(args)</code>','Without a factory, the CLI builds the startup app host'],
+  r:'dotnet ef database update -p src/EfPractices.Migrations.Sqlite -- "Data Source=/tmp/scratch.db"',
+  s:['Read the factory: it defaults to the web app\'s database file.','Run the command to migrate a scratch database instead.','Set <code>BOOKSTORE_SQLITE</code> and run <code>dotnet ef migrations list -p src/EfPractices.Migrations.Sqlite</code>.'],
+  q:[['Which directory does the CLI use as current directory?','The startup project folder, which is why the factory uses ../EfPractices.Web/bookstore.db.']],
+  f:['src/EfPractices.Migrations.Sqlite/DesignTimeDbContextFactory.cs'] },
+{ n:23, m:'migrations', l:'A', t:'Deploying migrations', g:'Ship schema changes with scripts or bundles instead of Migrate() at startup.',
+  c:['<code>migrations script</code>, <code>--idempotent</code> (not on SQLite)','<code>migrations bundle</code>: a self-contained executable','Migrate() at startup: fine for dev, risky with several instances'],
+  r:'dotnet ef migrations script -p src/EfPractices.Migrations.Sqlite -o migrations.sql\ndotnet ef migrations bundle -p src/EfPractices.Migrations.Sqlite --force\n./efbundle --connection "Data Source=deploy.db"\n'+LAB(23),
+  s:['Run the lab: plain SQLite script and idempotent SQL Server script.','Build a bundle and run it against a new database file.','Read the Migrate block in <code>Program.cs</code> and the <code>MigrateOnStartup</code> setting.'],
+  q:[['Why can Migrate() at startup be dangerous?','Several instances may race, the app needs DDL permissions, and a failed migration takes the app down.']],
+  f:['src/EfPractices.Web/Program.cs'] },
+{ n:24, m:'migrations', l:'A', t:'Two providers, one model', g:'Maintain SQLite and SQL Server migrations side by side.',
+  c:['One migrations assembly per provider','<code>Database:Provider</code> setting chooses provider and assembly','Provider differences: types, identity, rowversion'],
+  r:'docker compose up -d sqlserver\ndotnet ef migrations add AddPublisher -p src/EfPractices.Migrations.SqlServer -o Migrations\ndotnet ef database update -p src/EfPractices.Migrations.SqlServer',
+  s:['Diff the two InitialCreate migrations (TEXT vs nvarchar, Autoincrement vs Identity).','Start SQL Server with Docker and apply the migrations.','Run the web app with <code>Database__Provider=SqlServer</code> and a SQL Server connection string.'],
+  q:[['Why not one migration set for both?','Generated operations contain provider-specific types and annotations.']],
+  f:['src/EfPractices.Migrations.SqlServer','docker-compose.yml'] },
+{ n:25, m:'migrations', l:'A', t:'Squashing migrations', g:'Replace a long history with a single baseline without breaking existing databases.',
+  c:['Delete old migrations + snapshot, add a new <code>Baseline</code>','Existing databases: insert the baseline row into <code>__EFMigrationsHistory</code>','New databases: baseline creates everything'],
+  r:'# after deleting the old migrations + snapshot on a branch\ndotnet ef migrations add Baseline -p src/EfPractices.Migrations.Sqlite -o Migrations',
+  s:['On a throwaway branch, delete all migrations in Migrations.Sqlite (keep a copy of AddBookSummaryView SQL).','Add <code>Baseline</code> and re-add the view SQL by hand.','For an existing DB, insert the Baseline id into the history table instead of running it.'],
+  q:[['What must you never lose when squashing?','Hand-written SQL (views, data fixes): EF will not regenerate it.']],
+  f:['src/EfPractices.Migrations.Sqlite/Migrations'] },
+// ── Database first ──
+{ n:26, m:'dbfirst', l:'B', t:'Scaffold an existing database', g:'Reverse-engineer entities and a DbContext from a legacy schema.',
+  c:['<code>dotnet ef dbcontext scaffold &lt;conn&gt; &lt;provider&gt;</code>','Tables become entities, FKs become navigations, views become keyless entities','Scaffold warnings tell you about type guesses'],
+  r:'dotnet run --project src/EfPractices.DbFirst -- init-db\ncd src/EfPractices.DbFirst\ndotnet ef dbcontext scaffold "Data Source=legacy-shop.db" Microsoft.EntityFrameworkCore.Sqlite \\\n  --context LegacyShopContext --context-dir Scaffolded --output-dir Scaffolded/Entities --no-onconfiguring --force',
+  s:['Read <code>db/legacy-shop.sql</code>.','Run the scaffold command and compare with the committed output.','Run the DbFirst app.'],
+  q:[['Why is unit_price a double and discontinued an int?','SQLite NUMERIC/INTEGER give EF no richer type information.']],
+  f:['db/legacy-shop.sql','src/EfPractices.DbFirst/Scaffolded'] },
+{ n:27, m:'dbfirst', l:'I', t:'Scaffold options', g:'Control what is generated and where.',
+  c:['<code>--table</code>, <code>--schema</code>, <code>--data-annotations</code>','<code>--use-database-names</code>, <code>--no-pluralize</code>','<code>"Name=ConnectionStrings:X"</code> keeps secrets out of code'],
+  r:'dotnet ef dbcontext scaffold "Data Source=legacy-shop.db" Microsoft.EntityFrameworkCore.Sqlite \\\n  --table products --table categories --data-annotations -o Partial --context PartialContext',
+  s:['Scaffold only two tables with data annotations into a new folder, then delete it.','Try <code>--use-database-names</code> and compare property names.'],
+  q:[['Why use --no-onconfiguring?','Otherwise the connection string is hard-coded into the generated context.']],
+  f:['src/EfPractices.DbFirst'] },
+{ n:28, m:'dbfirst', l:'I', t:'Customize without losing changes', g:'Extend scaffolded code safely across re-scaffolds.',
+  c:['Never edit generated files','Partial classes and <code>OnModelCreatingPartial</code>','T4 templates: <code>dotnet new install Microsoft.EntityFrameworkCore.Templates</code>, <code>dotnet new ef-templates</code>'],
+  r:'dotnet run --project src/EfPractices.DbFirst',
+  s:['Read <code>Extensions/*.cs</code>: a named filter and an IsDiscontinued helper.','Re-scaffold with --force and confirm your customizations survive.','Exercise: install the EF T4 templates and make entities <code>sealed</code>.'],
+  q:[['Where should a query filter for a scaffolded entity go?','In OnModelCreatingPartial, in a file outside the generated folder.']],
+  f:['src/EfPractices.DbFirst/Extensions'] },
+{ n:29, m:'dbfirst', l:'A', t:'From database first to migrations', g:'Adopt migrations on a database that already exists.',
+  c:['Add an initial migration, then empty its Up/Down (baseline)','Insert the baseline into <code>__EFMigrationsHistory</code> on existing databases','From then on, change the model and add migrations'],
+  r:'cd src/EfPractices.DbFirst\ndotnet ef migrations add Baseline -o Migrations   # needs a design-time factory',
+  s:['Add an <code>IDesignTimeDbContextFactory&lt;LegacyShopContext&gt;</code>.','Add a Baseline migration and empty Up/Down.','Run <code>database update</code>: only the history row is written. Then add a column through a new migration.'],
+  q:[['Why empty the baseline?','The tables already exist; running CREATE TABLE would fail.']],
+  f:['src/EfPractices.DbFirst'] },
+// ── Querying ──
+{ n:30, m:'querying', l:'I', t:'Loading related data', g:'Pick between eager, explicit, lazy loading and split queries.',
+  c:['<code>Include</code> / <code>ThenInclude</code> / filtered Include','<code>Entry().Collection().Load()</code>','Lazy proxies and the N+1 problem','<code>AsSplitQuery</code> vs cartesian explosion'],
+  r:LAB(30), s:['Run the lab. Note the filtered-include gotcha with tracked entities.','Exercise: write the N+1 version of "authors with review counts" with lazy loading, count the queries, then fix it with a projection.'],
+  q:[['Why did the filtered Include show expensive books?','Those books were already tracked; EF fixes up navigations to tracked entities.']],
+  f:['src/EfPractices.ConsoleLab/Labs/M5_Querying.cs','src/EfPractices.Web/Pages/Books/Details.cshtml.cs'] },
+{ n:31, m:'querying', l:'I', t:'Tracking vs no-tracking', g:'Make read-only queries cheaper.',
+  c:['<code>AsNoTracking</code>, <code>AsNoTrackingWithIdentityResolution</code>','<code>UseQueryTrackingBehavior</code> as a default','Projections are never tracked'],
+  r:LAB(31), s:['Run the lab.','Exercise: find every read-only query in the web app and check it uses AsNoTracking or a projection.'],
+  q:[['When do you need tracking?','When you will modify and save the loaded entities in the same context.']],
+  f:['src/EfPractices.Web/Pages/Books/Index.cshtml.cs'] },
+{ n:32, m:'querying', l:'I', t:'Raw SQL safely', g:'Use SQL when LINQ is not enough, without SQL injection.',
+  c:['<code>FromSql($"…{value}")</code> parameterizes','<code>SqlQuery&lt;T&gt;</code> for scalars and unmapped types','<code>ExecuteSql</code> for commands','Never concatenate input into FromSqlRaw'],
+  r:LAB(32), s:['Run the lab: the injection attempt matches nothing.','Exercise: write a SqlQuery that returns <code>(Genre, Count)</code> into a record.'],
+  q:[['Is FromSqlRaw always unsafe?','No, it is safe with explicit DbParameter objects; it is unsafe with string concatenation.']],
+  f:['src/EfPractices.ConsoleLab/Labs/M5_Querying.cs'] },
+{ n:33, m:'querying', l:'I', t:'Bulk updates and deletes', g:'Change many rows in one statement with ExecuteUpdate and ExecuteDelete.',
+  c:['No entities loaded, no change tracker','Interceptors, soft delete and concurrency checks are bypassed','Use inside a transaction with other work if needed'],
+  r:LAB(33), s:['Run the lab.','Read the Purge handler in <code>Admin/RecycleBin</code>.','Exercise: soft-delete all out-of-stock books with ExecuteUpdate.'],
+  q:[['Why is no audit row written for ExecuteUpdate?','The audit interceptor runs on SaveChanges, which ExecuteUpdate does not call.']],
+  f:['src/EfPractices.Web/Pages/Admin/RecycleBin.cshtml.cs'] },
+{ n:34, m:'querying', l:'A', t:'Global query filters', g:'Hide soft-deleted (or other tenants\') rows everywhere automatically.',
+  c:['<code>HasQueryFilter</code> built from an expression for every ISoftDelete','EF 10 named filters: <code>IgnoreQueryFilters(["SoftDelete"])</code>','Filter dependents of filtered principals too'],
+  r:LAB(34), s:['Run the lab, then delete a book in the web UI and restore it from the Recycle bin (admin).','Exercise: add a second named filter "InStock" on Book and disable only that one in a query.'],
+  q:[['How would you build multi-tenancy with filters?','A TenantId column and a filter that compares it to a field set on the context per request.']],
+  f:['src/EfPractices.Data/AppDbContext.cs','src/EfPractices.Web/Pages/Admin/RecycleBin.cshtml.cs'] },
+{ n:35, m:'querying', l:'A', t:'Performance', g:'Measure, then apply the changes that matter.',
+  c:['<code>EF.CompileAsyncQuery</code>','Projection, AsNoTracking, indexes, paging','DbContext pooling (<code>AddDbContextPool</code>)','Case sensitivity: <code>Contains</code> vs <code>EF.Functions.Like</code> on SQLite'],
+  r:LAB(35), s:['Run the lab and compare timings.','Exercise: add an index on <code>Book.Title</code> and check the query plan with <code>EXPLAIN QUERY PLAN</code> in sqlite3.'],
+  q:[['Why do compiled queries help only a little?','EF already caches translated queries; compiling only skips the cache lookup.']],
+  f:['src/EfPractices.ConsoleLab/Labs/M5_Querying.cs','src/EfPractices.Web/Endpoints/BooksApi.cs'] },
+// ── Saving ──
+{ n:36, m:'saving', l:'I', t:'The change tracker', g:'Understand entity states and handle disconnected entities.',
+  c:['Detached, Added, Unchanged, Modified, Deleted','<code>ChangeTracker.DebugView</code>','<code>Update</code> (all columns) vs <code>Attach</code> + change (only changed columns)'],
+  r:LAB(36), s:['Run the lab and compare the two UPDATE statements.','Read how the Books Edit page loads, copies the form, then saves.'],
+  q:[['Why is "load, copy allowed fields, save" the safest web pattern?','It prevents over-posting and keeps concurrency and validation working.']],
+  f:['src/EfPractices.ConsoleLab/Labs/M6_Saving.cs','src/EfPractices.Web/Pages/Books/Edit.cshtml.cs'] },
+{ n:37, m:'saving', l:'I', t:'Transactions and savepoints', g:'Group several SaveChanges calls into one atomic unit.',
+  c:['Each SaveChanges is already a transaction','<code>BeginTransaction</code>, <code>Commit</code>, <code>Rollback</code>','Savepoints; execution strategies with retries'],
+  r:LAB(37), s:['Run the lab: a CHECK constraint failure rolls back the order too.','Exercise: write a PlaceOrder method that decreases stock and creates the order in one transaction.'],
+  q:[['Why wrap a transaction in CreateExecutionStrategy().Execute when retries are enabled?','So the whole transaction is retried as a unit, not individual commands.']],
+  f:['src/EfPractices.ConsoleLab/Labs/M6_Saving.cs'] },
+{ n:38, m:'saving', l:'A', t:'Optimistic concurrency', g:'Detect lost updates and resolve conflicts.',
+  c:['<code>IsConcurrencyToken()</code> (Guid here) or <code>IsRowVersion()</code> on SQL Server','<code>DbUpdateConcurrencyException</code>, <code>GetDatabaseValues</code>','Client wins, store wins, merge'],
+  r:LAB(38), s:['Run the lab.','In the web app, open Edit for the same book in two tabs, save both. Read the conflict message.','Call the API PUT twice with the same version: 200, then 409.'],
+  q:[['Why set OriginalValue of Version from the form?','So the WHERE clause checks the version the user saw, not the one just loaded.']],
+  f:['src/EfPractices.Web/Pages/Books/Edit.cshtml.cs','src/EfPractices.Web/Endpoints/BooksApi.cs'] },
+{ n:39, m:'saving', l:'A', t:'SaveChanges interceptors', g:'Apply cross-cutting rules (timestamps, soft delete, current user) in one place.',
+  c:['<code>SaveChangesInterceptor.SavingChanges[Async]</code>','<code>ICurrentUser</code> from HttpContext','Other interceptors: command, connection, materialization'],
+  r:LAB(39), s:['Run the lab.','Read <code>AuditableEntityInterceptor</code>.','Exercise: write a <code>DbCommandInterceptor</code> that logs commands slower than 100 ms.'],
+  q:[['Interceptor or overriding SaveChanges?','Interceptors are reusable across contexts and can use DI services.']],
+  f:['src/EfPractices.Data/Interceptors'] },
+{ n:40, m:'saving', l:'A', t:'Audit trail', g:'Record who changed what, from the change tracker, in the same transaction.',
+  c:['Entry state, original vs current values','JSON diff per entity','Temporary keys for Added entities'],
+  r:LAB(40), s:['Run the lab, then edit a book in the web UI and open the Audit log (admin).','Exercise: capture Added entities in SavingChanges and write their real keys in SavedChanges.'],
+  q:[['Why do Added rows show "(new)"?','Database-generated keys are only known after the INSERT.']],
+  f:['src/EfPractices.Data/Interceptors/AuditTrailInterceptor.cs','src/EfPractices.Web/Pages/Admin/AuditLog.cshtml.cs'] },
+// ── ASP.NET Core ──
+{ n:41, m:'aspnet', l:'B', t:'DbContext in dependency injection', g:'Register contexts correctly and know their lifetimes.',
+  c:['<code>AddDbContext</code> = scoped (one per request)','<code>AddDbContextFactory</code> for Blazor and background work','<code>AddDbContextPool</code> and why it conflicts with scoped interceptors','Two contexts in one app'],
+  r:'dotnet run --project src/EfPractices.Web',
+  s:['Read <code>AddAppData</code> and Program.cs.','Exercise: add a BackgroundService that counts books every minute using <code>IDbContextFactory</code>.'],
+  q:[['Why must you never inject a DbContext into a singleton?','The context is not thread-safe and would live for the whole app.']],
+  f:['src/EfPractices.Data/DataServiceCollectionExtensions.cs','src/EfPractices.Web/Program.cs'] },
+{ n:42, m:'aspnet', l:'B', t:'A Razor Pages UI', g:'Build list, create, edit, delete and details pages on top of EF.',
+  c:['View models instead of binding entities','Server-side paging and search','Validation with DataAnnotations'],
+  r:'dotnet run --project src/EfPractices.Web\n# open /Books',
+  s:['Browse the Books pages and read their PageModels.','Exercise: add an Authors Create page with Address fields (complex type).'],
+  q:[['What is over-posting?','A client posting fields you did not intend to bind, such as IsDeleted, when you bind the entity directly.']],
+  f:['src/EfPractices.Web/Pages/Books'] },
+{ n:43, m:'aspnet', l:'I', t:'A minimal API', g:'Expose EF data through DTOs with validation, paging and proper status codes.',
+  c:['Projection into DTOs with an Expression','<code>TypedResults</code>, ValidationProblem, 409 Conflict','Enums as strings in JSON'],
+  r:'curl "http://localhost:5046/api/books?search=clean&page=1&pageSize=5"',
+  s:['Read <code>BooksApi.cs</code>.','Exercise: add <code>GET /api/authors/{id}/books</code> with paging.'],
+  q:[['Why is ToDto an Expression and not a Func?','EF can translate an Expression into SQL so only the needed columns are read.']],
+  f:['src/EfPractices.Web/Endpoints/BooksApi.cs'] },
+{ n:44, m:'aspnet', l:'I', t:'Testing EF code', g:'Test against a real relational database, fast.',
+  c:['SQLite in-memory with an open connection','Why the InMemory provider misleads (no constraints, no SQL)','<code>WebApplicationFactory&lt;Program&gt;</code> for end-to-end API tests'],
+  r:'dotnet test',
+  s:['Read <code>SqliteTestDatabase</code> and <code>WebAppFactory</code>.','Exercise: write a test proving a review with Rating 6 is rejected.'],
+  q:[['Why does the test helper run Migrate instead of EnsureCreated?','It tests the migrations, including the hand-written view.']],
+  f:['tests/EfPractices.Tests'] },
+{ n:45, m:'aspnet', l:'I', t:'Production settings', g:'Configure connections, secrets, health checks and resiliency.',
+  c:['Connection strings from user-secrets or environment variables','<code>EnableRetryOnFailure</code> (SQL Server)','<code>AddDbContextCheck</code> health checks','Relative SQLite paths and the content root'],
+  r:'dotnet user-secrets set "Jwt:SigningKey" "<64 random chars>" --project src/EfPractices.Web\ncurl http://localhost:5046/health',
+  s:['Open <code>/health</code>.','Move the JWT key and connection strings into user-secrets.','Exercise: override the connection with <code>ConnectionStrings__Bookstore</code>.'],
+  q:[['Why does Program.cs resolve SQLite paths against ContentRootPath?','dotnet run and dotnet ef start in different directories and would use different files.']],
+  f:['src/EfPractices.Web/Program.cs','src/EfPractices.Web/appsettings.json'] },
+// ── Security ──
+{ n:46, m:'security', l:'I', t:'ASP.NET Core Identity on EF Core', g:'Store users, roles and logins with IdentityDbContext and migrations.',
+  c:['<code>IdentityDbContext&lt;ApplicationUser&gt;</code> and the AspNet* tables','Custom user columns','A second context with migrations in the web project (<code>-c AuthDbContext</code>)'],
+  r:'dotnet ef migrations add AddUserAvatar -p src/EfPractices.Web -c AuthDbContext -o Data/AuthMigrations\ndotnet ef database update -p src/EfPractices.Web -c AuthDbContext',
+  s:['Register a user in the web app and look at AspNetUsers in auth.db.','Exercise: add <code>AvatarUrl</code> to ApplicationUser and create the migration.'],
+  q:[['What breaks if you forget base.OnModelCreating?','The Identity tables and keys are not configured.']],
+  f:['src/EfPractices.Web/Auth/AuthDbContext.cs','src/EfPractices.Web/Data/AuthMigrations'] },
+{ n:47, m:'security', l:'I', t:'Password hashing', g:'Understand what Identity stores instead of passwords.',
+  c:['PBKDF2 with HMAC-SHA512, 100,000 iterations, random 128-bit salt','Hash format V3 header','<code>VerifyHashedPassword</code>: Success / SuccessRehashNeeded / Failed','Lockout after failed attempts'],
+  r:'# web app → log in → Security lab → "Hash it"',
+  s:['Hash the same password twice and compare.','Read the decoded header (PRF, iterations, salt length).','Exercise: raise IterationCount and observe SuccessRehashNeeded for old hashes.'],
+  q:[['Why not SHA-256 for passwords?','It is fast; attackers can try billions of guesses per second. PBKDF2 is deliberately slow and salted.']],
+  f:['src/EfPractices.Web/Pages/Security/Index.cshtml.cs'] },
+{ n:48, m:'security', l:'A', t:'Data Protection API', g:'Encrypt and authenticate data with keys managed for you.',
+  c:['<code>IDataProtectionProvider.CreateProtector(purpose)</code>','Purposes isolate payloads; time-limited protectors','Key ring persisted with <code>PersistKeysToDbContext</code>','Protect keys at rest in production (certificate or key vault)'],
+  r:'# web app → Security lab → Protect / Unprotect',
+  s:['Protect a value, then unprotect it with a different purpose.','Protect with a 10 second lifetime and unprotect after 15 seconds.','Look at the DataProtectionKeys table.'],
+  q:[['What happens to cookies and encrypted data if the key ring is lost?','Users are logged out and protected data can no longer be decrypted.']],
+  f:['src/EfPractices.Web/Program.cs','src/EfPractices.Web/Pages/Security/Index.cshtml.cs'] },
+{ n:49, m:'security', l:'A', t:'Tokens: cookies, JWT and refresh tokens', g:'Issue and validate tokens, and understand what each one protects.',
+  c:['Cookies for pages, JWT bearer for the API (policies per scheme)','A JWT is signed, not encrypted','Refresh tokens: random, stored as SHA-256 hashes, rotated, reuse revokes the family','Identity tokens (email confirm, password reset) use Data Protection + SecurityStamp'],
+  r:'curl -X POST http://localhost:5046/api/auth/token -H "content-type: application/json" \\\n  -d \'{"email":"admin@demo.local","password":"Pass@word1"}\'\ncurl http://localhost:5046/api/auth/me -H "Authorization: Bearer <accessToken>"',
+  s:['Issue a token in the Security lab and decode header and payload.','Call /api/auth/refresh twice with the same refresh token. The second call returns 401 and revokes the new one too.','Exercise: add a "log out everywhere" endpoint that revokes all of a user\'s tokens.'],
+  q:[['Why hash refresh tokens with SHA-256 but passwords with PBKDF2?','Refresh tokens are long random values, so a fast hash is enough; passwords are guessable.']],
+  f:['src/EfPractices.Web/Auth/TokenService.cs','src/EfPractices.Web/Endpoints/AuthApi.cs'] },
+{ n:50, m:'security', l:'A', t:'Capstone: encrypted columns and a production checklist', g:'Encrypt a sensitive column with a value converter and review the whole app.',
+  c:['<code>ProtectedStringConverter</code> uses Data Protection','You cannot filter or sort on encrypted values; add an HMAC blind index if you need lookups','Roles and policies, secrets, migrations strategy, backups of the key ring'],
+  r:'# web app → Encrypted profile → save a tax code, compare plaintext vs stored value',
+  s:['Save a tax code and compare the form value with the raw column.','Exercise: add a <code>TaxCodeHash</code> column (HMAC-SHA256) so admins can search by tax code.','Write your own production checklist covering migrations, secrets, keys, logging and concurrency.'],
+  q:[['Why does the converter use a purpose string with a version (".v1")?','Changing the purpose isolates new data; the version lets you migrate to a new scheme later.']],
+  f:['src/EfPractices.Web/Auth/ProtectedStringConverter.cs','src/EfPractices.Web/Pages/Security/Profile.cshtml.cs'] },
+];
+
+const DOCS = {"S1": [["Install .NET", "https://learn.microsoft.com/en-us/dotnet/core/install/"], ["global.json", "https://learn.microsoft.com/en-us/dotnet/core/tools/global-json"], ["dotnet new", "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new"], ["dotnet sln", "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-sln"], ["MSBuild properties (TargetFramework, ImplicitUsings…)", "https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props"], ["Nullable reference types", "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/null-safety/nullable-reference-types"]], "S2": [["dotnet package add", "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-package-add"], ["Local .NET tools", "https://learn.microsoft.com/en-us/dotnet/core/tools/local-tools-how-to-use"], ["EF Core CLI reference", "https://learn.microsoft.com/en-us/ef/core/cli/dotnet"]], "S3": [["Getting started with EF Core", "https://learn.microsoft.com/en-us/ef/core/get-started/overview/first-app"], ["DbContext lifetime & configuration", "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/"], ["required modifier", "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/required"], ["Nullable reference types in EF Core", "https://learn.microsoft.com/en-us/ef/core/miscellaneous/nullable-reference-types"]], "S4": [["Migrations overview", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/"], ["EF Core CLI reference", "https://learn.microsoft.com/en-us/ef/core/cli/dotnet"], ["Migrations history table", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/history-table"]], "S5": [["Basic SaveChanges", "https://learn.microsoft.com/en-us/ef/core/saving/basic"], ["Querying data", "https://learn.microsoft.com/en-us/ef/core/querying/"], ["ExecuteUpdate & ExecuteDelete", "https://learn.microsoft.com/en-us/ef/core/saving/execute-insert-update-delete"]], "S6": [["Managing migrations", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing"], ["Remove a migration", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing#remove-a-migration"], ["Column renames", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing#column-renames"], ["Applying migrations", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying"]], "S7": [["Migrations in a separate project", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/projects"], ["Design-time DbContext creation", "https://learn.microsoft.com/en-us/ef/core/cli/dbcontext-creation"], ["dotnet reference add", "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-reference-add"], ["EF Core CLI reference", "https://learn.microsoft.com/en-us/ef/core/cli/dotnet"]], "S8": [["Scaffold Razor Pages for a model", "https://learn.microsoft.com/en-us/aspnet/core/tutorials/razor-pages/model?view=aspnetcore-10.0"], ["dotnet aspnet-codegenerator", "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/tools/dotnet-aspnet-codegenerator?view=aspnetcore-10.0"], ["DbContext lifetime & configuration", "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/"], ["Configuration in ASP.NET Core", "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/?view=aspnetcore-10.0"]], "S9": [["Introduction to Identity", "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity?view=aspnetcore-10.0"], ["Customize the Identity model", "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/customize-identity-model?view=aspnetcore-10.0"], ["Account confirmation & password reset", "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/accconfirm?view=aspnetcore-10.0"]], "01": [["Install .NET", "https://learn.microsoft.com/en-us/dotnet/core/install/"], ["global.json", "https://learn.microsoft.com/en-us/dotnet/core/tools/global-json"], ["Local .NET tools", "https://learn.microsoft.com/en-us/dotnet/core/tools/local-tools-how-to-use"], ["Central Package Management", "https://learn.microsoft.com/en-us/nuget/consume-packages/central-package-management"]], "02": [["Getting started with EF Core", "https://learn.microsoft.com/en-us/ef/core/get-started/overview/first-app"], ["DbContext lifetime & configuration", "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/"], ["EnsureCreated vs migrations", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/ensure-created"]], "03": [["Basic SaveChanges", "https://learn.microsoft.com/en-us/ef/core/saving/basic"], ["Change tracking", "https://learn.microsoft.com/en-us/ef/core/change-tracking/"]], "04": [["Querying data", "https://learn.microsoft.com/en-us/ef/core/querying/"], ["Client vs server evaluation", "https://learn.microsoft.com/en-us/ef/core/querying/client-eval"]], "05": [["Simple logging", "https://learn.microsoft.com/en-us/ef/core/logging-events-diagnostics/simple-logging"]], "06": [["Entity types", "https://learn.microsoft.com/en-us/ef/core/modeling/entity-types"], ["Keys", "https://learn.microsoft.com/en-us/ef/core/modeling/keys"], ["Entity properties", "https://learn.microsoft.com/en-us/ef/core/modeling/entity-properties"], ["Nullable reference types in EF Core", "https://learn.microsoft.com/en-us/ef/core/miscellaneous/nullable-reference-types"]], "07": [["Creating a model", "https://learn.microsoft.com/en-us/ef/core/modeling/"], ["Entity properties", "https://learn.microsoft.com/en-us/ef/core/modeling/entity-properties"]], "08": [["Creating a model", "https://learn.microsoft.com/en-us/ef/core/modeling/"], ["Indexes & constraints", "https://learn.microsoft.com/en-us/ef/core/modeling/indexes"]], "09": [["One-to-many", "https://learn.microsoft.com/en-us/ef/core/modeling/relationships/one-to-many"], ["Cascade delete", "https://learn.microsoft.com/en-us/ef/core/saving/cascade-delete"]], "10": [["One-to-one", "https://learn.microsoft.com/en-us/ef/core/modeling/relationships/one-to-one"], ["Many-to-many", "https://learn.microsoft.com/en-us/ef/core/modeling/relationships/many-to-many"]], "11": [["Complex types", "https://learn.microsoft.com/en-us/ef/core/modeling/complex-types"], ["Owned entity types", "https://learn.microsoft.com/en-us/ef/core/modeling/owned-entities"], ["Records", "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/records"]], "12": [["Value conversions", "https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions"]], "13": [["Model bulk configuration (conventions)", "https://learn.microsoft.com/en-us/ef/core/modeling/bulk-configuration"]], "14": [["Shadow properties", "https://learn.microsoft.com/en-us/ef/core/modeling/shadow-properties"], ["Backing fields", "https://learn.microsoft.com/en-us/ef/core/modeling/backing-field"]], "15": [["Inheritance", "https://learn.microsoft.com/en-us/ef/core/modeling/inheritance"]], "16": [["Migrations overview", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/"], ["Managing migrations", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing"], ["EF Core CLI reference", "https://learn.microsoft.com/en-us/ef/core/cli/dotnet"]], "17": [["Applying migrations", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying"], ["Migrations history table", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/history-table"]], "18": [["Remove a migration", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing#remove-a-migration"], ["EF Core CLI reference", "https://learn.microsoft.com/en-us/ef/core/cli/dotnet"]], "19": [["Customize migration code", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing#customize-migration-code"], ["Column renames", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing#column-renames"], ["Custom migration operations", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/operations"], ["Keyless entity types", "https://learn.microsoft.com/en-us/ef/core/modeling/keyless-entity-types"]], "20": [["Data seeding", "https://learn.microsoft.com/en-us/ef/core/modeling/data-seeding"], ["What's new in EF Core 9", "https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-9.0/whatsnew"]], "21": [["Migrations in a separate project", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/projects"]], "22": [["Design-time DbContext creation", "https://learn.microsoft.com/en-us/ef/core/cli/dbcontext-creation"]], "23": [["Applying migrations", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying"], ["SQLite provider limitations", "https://learn.microsoft.com/en-us/ef/core/providers/sqlite/limitations"]], "24": [["Migrations with multiple providers", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/providers"]], "25": [["Resetting all migrations", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing#resetting-all-migrations"]], "26": [["Scaffolding (reverse engineering)", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/scaffolding/"]], "27": [["Scaffolding (reverse engineering)", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/scaffolding/"], ["EF Core CLI reference", "https://learn.microsoft.com/en-us/ef/core/cli/dotnet"]], "28": [["Custom reverse engineering templates", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/scaffolding/templates"]], "29": [["Scaffolding (reverse engineering)", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/scaffolding/"], ["Managing migrations", "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing"]], "30": [["Loading related data", "https://learn.microsoft.com/en-us/ef/core/querying/related-data/"], ["Eager loading", "https://learn.microsoft.com/en-us/ef/core/querying/related-data/eager"], ["Lazy loading", "https://learn.microsoft.com/en-us/ef/core/querying/related-data/lazy"], ["Single vs split queries", "https://learn.microsoft.com/en-us/ef/core/querying/single-split-queries"]], "31": [["Tracking vs no-tracking", "https://learn.microsoft.com/en-us/ef/core/querying/tracking"]], "32": [["SQL queries", "https://learn.microsoft.com/en-us/ef/core/querying/sql-queries"]], "33": [["ExecuteUpdate & ExecuteDelete", "https://learn.microsoft.com/en-us/ef/core/saving/execute-insert-update-delete"]], "34": [["Global query filters", "https://learn.microsoft.com/en-us/ef/core/querying/filters"], ["What's new in EF Core 10", "https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/whatsnew"]], "35": [["Performance", "https://learn.microsoft.com/en-us/ef/core/performance/"], ["Compiled queries", "https://learn.microsoft.com/en-us/ef/core/performance/advanced-performance-topics#compiled-queries"], ["DbContext pooling", "https://learn.microsoft.com/en-us/ef/core/performance/advanced-performance-topics#dbcontext-pooling"], ["Collations & case sensitivity", "https://learn.microsoft.com/en-us/ef/core/miscellaneous/collations-and-case-sensitivity"]], "36": [["Change tracking", "https://learn.microsoft.com/en-us/ef/core/change-tracking/"], ["Change tracker debug views", "https://learn.microsoft.com/en-us/ef/core/change-tracking/debug-views"], ["Disconnected entities", "https://learn.microsoft.com/en-us/ef/core/saving/disconnected-entities"]], "37": [["Transactions", "https://learn.microsoft.com/en-us/ef/core/saving/transactions"], ["Connection resiliency", "https://learn.microsoft.com/en-us/ef/core/miscellaneous/connection-resiliency"]], "38": [["Handling concurrency conflicts", "https://learn.microsoft.com/en-us/ef/core/saving/concurrency"]], "39": [["Interceptors", "https://learn.microsoft.com/en-us/ef/core/logging-events-diagnostics/interceptors"]], "40": [["Change tracking", "https://learn.microsoft.com/en-us/ef/core/change-tracking/"], ["Interceptors", "https://learn.microsoft.com/en-us/ef/core/logging-events-diagnostics/interceptors"]], "41": [["DbContext lifetime & configuration", "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/"], ["DbContext pooling", "https://learn.microsoft.com/en-us/ef/core/performance/advanced-performance-topics#dbcontext-pooling"]], "42": [["Razor Pages with EF Core", "https://learn.microsoft.com/en-us/aspnet/core/data/ef-rp/intro?view=aspnetcore-10.0"], ["Model validation", "https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation?view=aspnetcore-10.0"]], "43": [["Minimal APIs", "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0"], ["Minimal API responses", "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses?view=aspnetcore-10.0"]], "44": [["Testing EF Core apps", "https://learn.microsoft.com/en-us/ef/core/testing/"], ["Choosing a testing strategy", "https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy"], ["Integration tests in ASP.NET Core", "https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0"]], "45": [["User secrets", "https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0"], ["Health checks", "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-10.0"], ["Connection resiliency", "https://learn.microsoft.com/en-us/ef/core/miscellaneous/connection-resiliency"], ["SQLite provider limitations", "https://learn.microsoft.com/en-us/ef/core/providers/sqlite/limitations"]], "46": [["Introduction to Identity", "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity?view=aspnetcore-10.0"], ["Customize the Identity model", "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/customize-identity-model?view=aspnetcore-10.0"]], "47": [["Configure Identity (passwords, lockout)", "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration?view=aspnetcore-10.0"], ["Hash passwords (PBKDF2)", "https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/consumer-apis/password-hashing?view=aspnetcore-10.0"]], "48": [["Data Protection introduction", "https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/introduction?view=aspnetcore-10.0"], ["Configure Data Protection", "https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0"], ["Key storage providers (EF Core)", "https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/implementation/key-storage-providers?view=aspnetcore-10.0"], ["Purpose strings", "https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/consumer-apis/purpose-strings?view=aspnetcore-10.0"], ["Limited-lifetime payloads", "https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/consumer-apis/limited-lifetime-payloads?view=aspnetcore-10.0"]], "49": [["Configure JWT bearer authentication", "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0"], ["Policy-based authorization", "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/policies?view=aspnetcore-10.0"], ["Account confirmation & password reset", "https://learn.microsoft.com/en-us/aspnet/core/security/authentication/accconfirm?view=aspnetcore-10.0"]], "50": [["Value conversions", "https://learn.microsoft.com/en-us/ef/core/modeling/value-conversions"], ["Data Protection introduction", "https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/introduction?view=aspnetcore-10.0"], ["Policy-based authorization", "https://learn.microsoft.com/en-us/aspnet/core/security/authorization/policies?view=aspnetcore-10.0"]]};
+
+const LVL = { B: 'Beginner', I: 'Intermediate', A: 'Advanced' };
+const pad = n => String(n).padStart(2, '0');
+const key = p => typeof p.n === 'string' ? p.n : pad(p.n);
+const TOTAL = () => P.length;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const store = {
+  get() { try { return new Set(JSON.parse(localStorage.getItem('efp-done') || '[]').map(String).map(v => /^\d+$/.test(v) ? v.padStart(2, '0') : v)); } catch { return new Set(); } },
+  set(s) { try { localStorage.setItem('efp-done', JSON.stringify([...s])); } catch {} },
+};
+let done = store.get();
+let level = 'all';
+
+function card(p) {
+  const k = key(p);
+  const code = (p.x || []).map(([file, src]) => `<div><div class="label">You write · ${file}</div><div class="cmd"><pre>${esc(src)}</pre><button type="button" data-copy>Copy</button></div></div>`).join('');
+  return `<article class="p${done.has(k) ? ' done' : ''}" id="p${k}" data-n="${k}">
+    <div class="p-head">
+      <div class="num">${k}</div>
+      <div><h3>${p.t}</h3><p class="goal">${p.g}</p></div>
+      <span class="lvl ${p.l}">${LVL[p.l]}</span>
+    </div>
+    <div class="cols">
+      <div><div class="label">Concepts</div><ul class="concepts">${p.c.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div><div class="label">Do it</div><ol class="steps">${p.s.map(x => `<li>${x}</li>`).join('')}</ol></div>
+    </div>
+    ${p.ins ? `<div><div class="label">Install the .NET 10 SDK (only if the check fails) · <a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank" rel="noopener">dotnet.microsoft.com/download/dotnet/10.0</a></div><div class="ins">${p.ins.map(([os, cmd]) => `<div class="ins-row"><div class="ins-os">${os}</div><div class="cmd"><pre>${esc(cmd)}</pre><button type="button" data-copy>Copy</button></div></div>`).join('')}</div></div>` : ''}
+    ${code}
+    <div><div class="label">Run</div><div class="cmd"><pre>${esc(p.r)}</pre><button type="button" data-copy>Copy</button></div></div>
+    <details class="check"><summary>Check yourself</summary><dl>${p.q.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join('')}</dl></details>
+    ${DOCS[k] ? `<div class="docs"><span class="label">Microsoft docs</span>${DOCS[k].map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>` : ''}
+    <div class="foot">
+      <div class="files">${p.f.map(x => `<code>${x}</code>`).join('')}</div>
+      <label class="tick"><input type="checkbox" id="done-${k}" ${done.has(k) ? 'checked' : ''}> Done</label>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const match = p => (level === 'all' || p.l === level) &&
+    (!q || [p.t, p.g, ...p.c, ...p.s, p.r, ...p.f, ...(p.x || []).flat(), ...(p.ins || []).flat()].join(' ').toLowerCase().includes(q) || key(p).toLowerCase() === q.padStart(2, '0'));
+  let html = '';
+  for (const m of MODULES) {
+    const items = P.filter(p => p.m === m.id && match(p));
+    if (!items.length) continue;
+    html += `<section class="module" id="${m.id}"><div class="module-head"><div class="eyebrow">Practices ${m.range}</div><h2>${m.title}</h2><p>${m.intro}</p></div>${items.map(card).join('')}</section>`;
+  }
+  document.getElementById('main').innerHTML = html || '<p class="empty">No practice matches this search. Try another word or clear the level filter.</p>';
+  document.getElementById('toc').innerHTML = MODULES.map(m => {
+    const total = P.filter(p => p.m === m.id).length, d = P.filter(p => p.m === m.id && done.has(key(p))).length;
+    return `<li><a href="#${m.id}"><span>${m.title}</span><span class="range">${d}/${total}</span></a></li>`;
+  }).join('');
+  const n = P.filter(p => done.has(key(p))).length;
+  document.getElementById('prog').textContent = `${n} of ${TOTAL()} done`;
+  document.getElementById('progbar').style.width = (n / TOTAL() * 100) + '%';
+}
+
+document.getElementById('q').addEventListener('input', render);
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  level = b.dataset.lvl;
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+}));
+document.getElementById('main').addEventListener('change', e => {
+  if (!e.target.matches('label.tick input')) return;
+  const n = e.target.closest('article').dataset.n;
+  e.target.checked ? done.add(n) : done.delete(n);
+  store.set(done);
+  render();
+});
+document.getElementById('main').addEventListener('click', e => {
+  const btn = e.target.closest('[data-copy]');
+  if (!btn) return;
+  const pre = btn.previousElementSibling;
+  navigator.clipboard.writeText(pre.textContent).then(() => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1500); })
+    .catch(() => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+});
+render();
+if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+</script>

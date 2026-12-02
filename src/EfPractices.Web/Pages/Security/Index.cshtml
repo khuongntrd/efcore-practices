@@ -1,0 +1,61 @@
+@page
+@model EfPractices.Web.Pages.Security.IndexModel
+@{ ViewData["Title"] = "Security lab"; }
+
+<h1 class="h3">Security lab</h1>
+<div class="alert alert-secondary small">
+    <strong>Encoding</strong> (Base64): reversible by anyone, no key. ·
+    <strong>Hashing</strong> (PBKDF2, SHA-256): one-way, used to <em>verify</em>. ·
+    <strong>Encryption</strong> (Data Protection, AES): reversible <em>with the key</em>. ·
+    <strong>Signing</strong> (JWT HMAC): anyone can read, nobody can <em>change</em> without the key.
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body">
+            <h5>47 · Password hashing</h5>
+            <form method="post" asp-page-handler="Hash" class="input-group">
+                <input asp-for="Password" class="form-control" />
+                <button class="btn btn-primary">Hash it</button>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body">
+            <h5>48 · Data Protection <small class="text-muted">(@Model.KeyCount key(s) in DataProtectionKeys table)</small></h5>
+            <form method="post" class="row g-2">
+                <div class="col-7"><input asp-for="PlainText" class="form-control" /></div>
+                <div class="col-5"><input asp-for="Purpose" class="form-control" title="Purpose string" /></div>
+                <div class="col-12"><textarea asp-for="Payload" class="form-control font-monospace small" rows="2" placeholder="protected payload"></textarea></div>
+                <div class="col-4"><input asp-for="LifetimeSeconds" class="form-control" title="lifetime (s)" /></div>
+                <div class="col-8 text-end">
+                    <button class="btn btn-primary" asp-page-handler="Protect">Protect</button>
+                    <button class="btn btn-outline-primary" asp-page-handler="Unprotect">Unprotect (time-limited)</button>
+                </div>
+            </form>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body">
+            <h5>49 · Identity tokens</h5>
+            <form method="post" asp-page-handler="IdentityTokens"><button class="btn btn-primary">Generate confirm-email & reset tokens</button></form>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body">
+            <h5>49 · JWT access + refresh token</h5>
+            <form method="post" asp-page-handler="Jwt"><button class="btn btn-primary">Issue tokens for me</button></form>
+        </div></div>
+    </div>
+</div>
+
+@if (Model.Output.Count > 0)
+{
+    <h4 class="mt-4">Result</h4>
+    <table class="table table-sm">
+        @foreach (var (label, value) in Model.Output)
+        {
+            <tr><th class="w-25">@label</th><td><pre class="mb-0 small text-break" style="white-space: pre-wrap">@value</pre></td></tr>
+        }
+    </table>
+}

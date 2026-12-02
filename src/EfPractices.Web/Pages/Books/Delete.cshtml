@@ -1,0 +1,9 @@
+@page "{id:int}"
+@model EfPractices.Web.Pages.Books.DeleteModel
+@{ ViewData["Title"] = "Delete book"; }
+<h1 class="h3">Delete “@Model.Book!.Title”?</h1>
+<p>By @Model.Book.Author.Name · ISBN @Model.Book.Isbn</p>
+<p class="text-muted">This is a <strong>soft delete</strong>: the row stays in the database with <code>IsDeleted = 1</code> and an admin can restore it.</p>
+<form method="post">
+    <button class="btn btn-danger">Delete</button> <a asp-page="Index" class="btn btn-link">Cancel</a>
+</form>

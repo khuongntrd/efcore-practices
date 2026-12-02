@@ -1,0 +1,12 @@
+@page
+@model EfPractices.Web.Pages.Security.ProfileModel
+@{ ViewData["Title"] = "Encrypted profile"; }
+<h1 class="h3">Encrypted profile <small class="text-muted">Practice 50</small></h1>
+<form method="post" class="row g-3" style="max-width: 640px">
+    <div class="col-12"><label asp-for="DisplayName" class="form-label"></label><input asp-for="DisplayName" class="form-control" /></div>
+    <div class="col-12"><label asp-for="TaxCode" class="form-label">Tax code (sensitive)</label><input asp-for="TaxCode" class="form-control" /><span asp-validation-for="TaxCode" class="text-danger"></span></div>
+    <div class="col-12"><button class="btn btn-primary">Save</button></div>
+</form>
+<h5 class="mt-4">What is actually stored in <code>AspNetUsers.TaxCode</code>:</h5>
+<pre class="bg-light p-2 small text-break" style="white-space: pre-wrap">@(Model.RawColumnValue ?? "(null)")</pre>
+<p class="small text-muted">Consequences: you cannot <code>WHERE TaxCode = '...'</code> (each encryption is different); key loss = data loss; keys need backup and rotation. Need lookups? Store an extra HMAC "blind index" column.</p>

@@ -1,0 +1,11 @@
+@page
+@model EfPractices.Web.Pages.Admin.AuditLogModel
+@{ ViewData["Title"] = "Audit log"; }
+<h1 class="h3">Audit log <small class="text-muted">(last 100)</small></h1>
+<table class="table table-sm small">
+    <thead><tr><th>When (UTC)</th><th>User</th><th>Action</th><th>Entity</th><th>Key</th><th>Changes</th></tr></thead>
+    @foreach (var l in Model.Logs)
+    {
+        <tr><td class="text-nowrap">@l.TimestampUtc.ToString("u")</td><td>@l.UserName</td><td>@l.Action</td><td>@l.EntityName</td><td><code>@l.KeyValues</code></td><td><code class="text-break">@l.Changes</code></td></tr>
+    }
+</table>

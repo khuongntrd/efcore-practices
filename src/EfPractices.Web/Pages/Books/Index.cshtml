@@ -1,0 +1,50 @@
+@page
+@model EfPractices.Web.Pages.Books.IndexModel
+@{ ViewData["Title"] = "Books"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 m-0">Books</h1>
+    <a class="btn btn-primary" asp-page="Create">+ New book</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-6"><input class="form-control" asp-for="Search" placeholder="Title, author or ISBN" /></div>
+    <div class="col-sm-3">
+        <select class="form-select" asp-for="Genre" asp-items="Html.GetEnumSelectList<Genre>()"><option value="">All genres</option></select>
+    </div>
+    <div class="col-sm-3"><button class="btn btn-outline-secondary w-100">Filter</button></div>
+</form>
+
+<table class="table table-hover align-middle">
+    <thead><tr><th>Title</th><th>Author</th><th>Genre</th><th class="text-end">Price</th><th class="text-end">Stock</th><th>Tags</th><th>★</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var b in Model.Rows)
+    {
+        <tr>
+            <td><a asp-page="Details" asp-route-id="@b.Id">@b.Title</a></td>
+            <td>@b.Author</td>
+            <td><span class="badge text-bg-secondary">@b.Genre</span></td>
+            <td class="text-end">@b.Price.ToString("0.00")</td>
+            <td class="text-end @(b.Stock == 0 ? "text-danger" : "")">@b.Stock</td>
+            <td class="small">@b.Tags</td>
+            <td>@b.Rating?.ToString("0.0")</td>
+            <td class="text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" asp-page="Edit" asp-route-id="@b.Id">Edit</a>
+                <a class="btn btn-sm btn-outline-danger" asp-page="Delete" asp-route-id="@b.Id">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<nav>
+    <ul class="pagination">
+        @for (var i = 1; i <= Model.TotalPages; i++)
+        {
+            <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                <a class="page-link" asp-route-p="@i" asp-route-search="@Model.Search" asp-route-genre="@Model.Genre">@i</a>
+            </li>
+        }
+    </ul>
+</nav>
+<p class="small text-muted">@Model.Total books. Tip: run with the Development profile and watch the SQL in the console (Practice 05).</p>

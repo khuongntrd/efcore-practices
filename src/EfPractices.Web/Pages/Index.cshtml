@@ -1,0 +1,41 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Home"; }
+
+<h1 class="display-6">EF Core practice app</h1>
+<p class="lead">A small bookstore built with EF Core 10 + ASP.NET Core. Every screen maps to one or more practices in <code>docs/</code>.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4"><div class="card text-bg-light"><div class="card-body"><div class="fs-2">@Model.Books</div>books</div></div></div>
+    <div class="col-sm-4"><div class="card text-bg-light"><div class="card-body"><div class="fs-2">@Model.Authors</div>authors</div></div></div>
+    <div class="col-sm-4"><div class="card text-bg-light"><div class="card-body"><div class="fs-2">@Model.Reviews</div>reviews</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <h5>Top rated (from the SQL view <code>vw_BookSummaries</code>, Practice 19)</h5>
+        <ul>
+            @foreach (var s in Model.TopRated)
+            {
+                <li>@s.Title — @s.AuthorName (★ @s.AverageRating?.ToString("0.0"), @s.ReviewCount reviews)</li>
+            }
+        </ul>
+        <h5>Applied migrations (Practice 16)</h5>
+        <ul class="small font-monospace">
+            @foreach (var m in Model.AppliedMigrations) { <li>@m</li> }
+        </ul>
+    </div>
+    <div class="col-md-6">
+        <h5>Where to look</h5>
+        <table class="table table-sm small">
+            <tr><td><a asp-page="/Books/Index">Books</a></td><td>CRUD, paging, search, concurrency (41–43, 38)</td></tr>
+            <tr><td><a asp-page="/Authors/Index">Authors</a></td><td>projections, aggregates, complex types (04, 11)</td></tr>
+            <tr><td><a asp-area="Identity" asp-page="/Account/Register">Register / Login</a></td><td>ASP.NET Core Identity on EF (46)</td></tr>
+            <tr><td><a asp-page="/Security/Index">Security lab</a></td><td>password hashing, Data Protection, JWT (47–49)</td></tr>
+            <tr><td><a asp-page="/Security/Profile">Encrypted profile</a></td><td>column encryption with a value converter (50)</td></tr>
+            <tr><td><a asp-page="/Admin/RecycleBin">Recycle bin</a> / <a asp-page="/Admin/AuditLog">Audit</a></td><td>query filters, interceptors (34, 39, 40) — Admin only</td></tr>
+            <tr><td><a href="/health">/health</a></td><td>DbContext health checks (45)</td></tr>
+        </table>
+        <p class="small text-muted">Demo admin (Development): <code>admin@@demo.local</code> / <code>Pass@@word1</code></p>
+    </div>
+</div>
